@@ -874,6 +874,7 @@
           <div><p class="paper-label">A little life outside the pixels</p><h2>Beyond<span>Design</span></h2></div>
           <p>There's more to me than Figma files.</p>
         </header>
+        <p class="personal-drag-hint" id="personal-drag-hint" hidden>Go on, move things around. It's your canvas now. <span aria-hidden="true">↴</span><small>Drag a photo or note, or use its move handle. Keyboard: focus a piece and use the arrow keys.</small></p>
         <div class="personal-layout" id="personal-layout">
           <figure class="paper-frame personal-photo fashion-frame">
             <img src="assets/images/hobbies/fashiondesigning.webp" alt="Fashion sketches and dress forms" loading="lazy" width="736" height="981">
@@ -909,7 +910,8 @@
           <span class="board-scribble scribble-outfit" aria-hidden="true">somewhere between a plan &amp; a mess <svg class="curved-arrow curved-arrow--down" aria-hidden="true" focusable="false"><use href="assets/icons/curved-arrows.svg#down"></use></svg></span>
           <span class="board-scribble scribble-travel" aria-hidden="true">there’s a story somewhere in here <svg class="curved-arrow curved-arrow--swoop-right" aria-hidden="true" focusable="false"><use href="assets/icons/curved-arrows.svg#swoop-right"></use></svg></span>
         </div>
-        <button type="button" class="personal-shuffle" aria-controls="personal-layout" aria-pressed="false" hidden><span aria-hidden="true">✦</span> Shuffle my world <span aria-hidden="true">↗</span></button>
+        <button type="button" class="personal-reset" aria-controls="personal-layout" hidden><span aria-hidden="true">↺</span> Reset my world</button>
+        <p class="personal-drag-status" role="status" aria-live="polite"></p>
         <p class="personal-ending">Same brain. <em>Different canvas.</em></p>
       </div>
     </section>
