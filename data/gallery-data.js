@@ -3,11 +3,15 @@
  *
  * Keep finished visual work registered here so the gallery can remain
  * data-driven and easy to maintain. Images live in assets/images/gallery/.
+ * Add a published Behance gallery URL as projectUrl to enable a new-tab link.
+ * Branding cards always open a preview; published links appear inside it.
+ * Empty projectUrl hides the case study link until a project is published.
  */
 
 window.GALLERY_ITEMS = [
   {
     "id": "branding-01",
+    "projectUrl": "",
     "category": "branding",
     "title": "Eliteast Multitrade Pvt Ltd Logo",
     "caption": "Logo & identity design.",
@@ -16,6 +20,7 @@ window.GALLERY_ITEMS = [
   },
   {
     "id": "branding-02",
+    "projectUrl": "https://www.behance.net/gallery/259086413/Logo-Design-Branding",
     "category": "branding",
     "title": "Lighthost Media Logo",
     "caption": "Logo & identity design.",
@@ -24,6 +29,7 @@ window.GALLERY_ITEMS = [
   },
   {
     "id": "branding-03",
+    "projectUrl": "",
     "category": "branding",
     "title": "Muni Media Logo",
     "caption": "Logo & identity design.",
@@ -32,6 +38,7 @@ window.GALLERY_ITEMS = [
   },
   {
     "id": "branding-04",
+    "projectUrl": "https://www.behance.net/gallery/259171445/Shivaay-7-Football-Brand-Identity",
     "category": "branding",
     "title": "Shivaay 7 Logo",
     "caption": "Logo & identity design.",
@@ -40,6 +47,7 @@ window.GALLERY_ITEMS = [
   },
   {
     "id": "branding-05",
+    "projectUrl": "",
     "category": "branding",
     "title": "Slinky Trading Pvt Ltd Logo",
     "caption": "Logo & identity design.",

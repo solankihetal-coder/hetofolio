@@ -505,11 +505,39 @@
         <p>Some things just need to look good.</p>
         <p class="strip-annotation" aria-hidden="true">Made to be seen <svg class="curved-arrow curved-arrow--curl-down" aria-hidden="true" focusable="false"><use href="assets/icons/curved-arrows.svg#curl-down"></use></svg></p>
       </div>
-      <div class="strip-track" id="visual-strip-track" tabindex="0" aria-label="Visual and brand work" aria-describedby="strip-hint"></div>
-      <p class="strip-hint" id="strip-hint">Scroll to explore. Hover or tap for more.</p>
+      <div class="strip-collection" aria-labelledby="visual-collection-title">
+        <div class="container strip-collection-heading">
+          <div><h3 id="visual-collection-title">Visual Works</h3><p>Digital campaigns &amp; print design</p></div>
+          <div class="strip-controls" aria-label="Visual Works navigation">
+            <button type="button" data-strip-scroll="-1" aria-controls="visual-strip-track" aria-label="Previous visual works">←</button>
+            <button type="button" data-strip-scroll="1" aria-controls="visual-strip-track" aria-label="Next visual works">→</button>
+          </div>
+        </div>
+        <div class="strip-track" id="visual-strip-track" tabindex="0" role="region" aria-labelledby="visual-collection-title" aria-describedby="strip-hint"></div>
+      </div>
+      <div class="strip-collection" aria-labelledby="brand-collection-title">
+        <div class="container strip-collection-heading">
+          <div><h3 id="brand-collection-title">Brand Identities</h3><p>Logo &amp; identity design</p></div>
+          <div class="strip-controls" aria-label="Brand Identities navigation">
+            <button type="button" data-strip-scroll="-1" aria-controls="brand-strip-track" aria-label="Previous brand identities">←</button>
+            <button type="button" data-strip-scroll="1" aria-controls="brand-strip-track" aria-label="Next brand identities">→</button>
+          </div>
+        </div>
+        <div class="strip-track" id="brand-strip-track" tabindex="0" role="region" aria-labelledby="brand-collection-title" aria-describedby="strip-hint"></div>
+      </div>
+      <p class="strip-hint" id="strip-hint">Scroll to explore. Select a piece for a closer look.</p>
       <div class="container strip-actions">
         <a class="text-link" href="pages/gallery.html">Explore the gallery <span aria-hidden="true">↗</span></a>
       </div>
+      <dialog class="strip-preview" id="strip-preview" aria-labelledby="strip-preview-title">
+        <button type="button" class="strip-preview-close" aria-label="Close image preview" autofocus>×</button>
+        <div class="strip-preview-media"><img id="strip-preview-image" alt=""></div>
+        <div class="strip-preview-info">
+          <h3 id="strip-preview-title"></h3>
+          <p id="strip-preview-caption"></p>
+          <a class="strip-preview-case-link" id="strip-preview-case-link" target="_blank" rel="noopener noreferrer" hidden>View case study <span aria-hidden="true">↗</span></a>
+        </div>
+      </dialog>
     </section>
 
     <section class="section testimonial-section" id="testimonial" aria-labelledby="testimonial-title">

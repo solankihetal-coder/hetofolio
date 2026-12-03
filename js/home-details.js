@@ -40,94 +40,88 @@ shuffle.addEventListener("click", () => {
   shuffle.setAttribute("aria-pressed", String(shuffled));
 });
 
-const track = document.querySelector(".strip-track");
-const items = (window.GALLERY_ITEMS ?? []).filter(item => !["social-01", "social-02"].includes(item.id));
-const featured = ["graphics-01", "branding-02", "branding-03"];
-const descriptions = {
-  "branding-01": "Trading brand identity",
-  "branding-02": "Music & media identity",
-  "branding-03": "Film & media identity",
-  "branding-04": "Brand identity",
-  "branding-05": "Identity for a trading company",
-  "social-03": "Website campaign",
-  "graphics-01": "Jewellery campaign",
-  "graphics-02": "Jewellery campaign",
-  "graphics-03": "Collection campaign",
-  "graphics-04": "Jewellery banner",
-  "print-01": "Business card design"
-};
-
-if (items.length) {
-  const ordered = [
-    ...featured.map(id => items.find(item => item.id === id)).filter(Boolean),
-    ...items.filter(item => !featured.includes(item.id))
+// Two independent collections, powered by the existing shared gallery data.
+{
+  const items = (window.GALLERY_ITEMS ?? []).filter(item => !["social-01", "social-02"].includes(item.id));
+  const descriptions = {"branding-01":"Trading brand identity", "branding-02":"Media brand identity", "branding-03":"Media brand identity", "branding-04":"Football brand identity", "branding-05":"Trading brand identity", "social-03":"Website campaign", "graphics-01":"Jewellery campaign", "graphics-02":"Jewellery campaign", "graphics-03":"Collection campaign", "graphics-04":"Jewellery campaign", "print-01":"Business card design"};
+  const collections = [
+    { id: "visual-strip-track", items: items.filter(item => item.category !== "branding"), order: ["graphics-01", "print-01", "graphics-02", "graphics-03", "graphics-04", "social-03"] },
+    { id: "brand-strip-track", items: items.filter(item => item.category === "branding"), order: ["branding-04", "branding-02", "branding-03", "branding-01", "branding-05"] }
   ];
-
-  let activeCard = null;
-  ordered.forEach(item => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "strip-card";
-    card.dataset.category = item.category;
-    card.setAttribute("aria-pressed", "false");
-
-    const image = document.createElement("img");
-    image.src = new URL(item.image, new URL("pages/gallery.html", document.baseURI)).href;
-    image.alt = "";
-    image.loading = "lazy";
-    image.decoding = "async";
-    const detail = document.createElement("span");
-    detail.className = "strip-detail";
-    const title = document.createElement("strong");
-    title.textContent = item.title;
-    const description = document.createElement("small");
-    description.textContent = descriptions[item.id] ?? item.caption;
-    detail.append(title, description);
-    card.append(image, detail);
-    card.addEventListener("click", () => {
-      const toggleOff = activeCard === card;
-      activeCard?.setAttribute("aria-pressed", "false");
-      activeCard = toggleOff ? null : card;
-      activeCard?.setAttribute("aria-pressed", "true");
-    });
-    track.append(card);
-  });
-
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const mobileStrip = matchMedia("(max-width: 820px)");
-  let manuallyScrolled = false;
-  let inView = false;
-  let previousFrame = null;
-  let position = track.scrollLeft;
-
-  function pauseForManualScroll() {
-    manuallyScrolled = true;
+  const preview = document.getElementById("strip-preview");
+  const previewImage = document.getElementById("strip-preview-image");
+  const previewCaseLink = document.getElementById("strip-preview-case-link");
+  let trigger = null, previousOverflow = "";
+  function caseStudyUrl(item) {
+    const raw = typeof item.projectUrl === "string" ? item.projectUrl.trim() : "";
+    try {
+      const url = new URL(raw);
+      return url.protocol === "https:" && ["behance.net", "www.behance.net"].includes(url.hostname) && /^\/gallery\/\d+(?:\/|$)/.test(url.pathname) ? url.href : null;
+    } catch { return null; }
   }
-  track.addEventListener("pointerdown", pauseForManualScroll, { passive: true });
-  track.addEventListener("wheel", event => {
-    if (event.deltaX || event.shiftKey) pauseForManualScroll();
-  }, { passive: true });
-  track.addEventListener("keydown", event => {
-    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) pauseForManualScroll();
-  });
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(track);
-
-  function advance(now) {
-    const max = track.scrollWidth - track.clientWidth;
-    const canMove = inView && !mobileStrip.matches && !motion.matches && !manuallyScrolled && !activeCard && !track.matches(":hover, :focus-within") && max > 1;
-    if (canMove && previousFrame !== null) {
-      if (Math.abs(track.scrollLeft - position) > 1) position = track.scrollLeft;
-      position += Math.min(now - previousFrame, 50) * .035;
-      if (position >= max) position = 0;
-      track.scrollLeft = position;
+  const imageUrl = item => new URL(item.image, new URL("pages/gallery.html", document.baseURI)).href;
+  function openPreview(item, card) {
+    trigger = card;
+    previewImage.src = imageUrl(item);
+    previewImage.alt = item.alt || item.title;
+    document.getElementById("strip-preview-title").textContent = item.title;
+    document.getElementById("strip-preview-caption").textContent = descriptions[item.id] || item.caption;
+    const destination = item.category === "branding" ? caseStudyUrl(item) : null;
+    previewCaseLink.hidden = !destination;
+    if (destination) {
+      previewCaseLink.href = destination;
+      previewCaseLink.setAttribute("aria-label", `View ${item.title} case study on Behance (opens in a new tab)`);
     } else {
-      position = track.scrollLeft;
+      previewCaseLink.removeAttribute("href");
+      previewCaseLink.removeAttribute("aria-label");
     }
-    previousFrame = canMove ? now : null;
-    requestAnimationFrame(advance);
+    previousOverflow = document.body.style.overflow;
+    preview.showModal();
+    document.body.style.overflow = "hidden";
   }
-
-  requestAnimationFrame(advance);
+  preview.querySelector(".strip-preview-close").addEventListener("click", () => preview.close());
+  preview.addEventListener("click", event => { if (event.target === preview) preview.close(); });
+  preview.addEventListener("close", () => {
+    document.body.style.overflow = previousOverflow;
+    previewImage.removeAttribute("src");
+    previewCaseLink.hidden = true;
+    previewCaseLink.removeAttribute("href");
+    previewCaseLink.removeAttribute("aria-label");
+    trigger?.focus({preventScroll:true});
+    trigger = null;
+  });
+  collections.forEach(collection => {
+    const track = document.getElementById(collection.id);
+    const ordered = [...collection.order.map(id => collection.items.find(item => item.id === id)).filter(Boolean), ...collection.items.filter(item => !collection.order.includes(item.id))];
+    ordered.forEach(item => {
+      // Logos always open the preview; its separate link opens Behance.
+      const destination = item.category === "branding" ? null : caseStudyUrl(item);
+      const card = document.createElement(destination ? "a" : "button");
+      card.className = "strip-card";
+      card.dataset.category = item.category;
+      card.dataset.itemId = item.id;
+      card.setAttribute("aria-label", destination ? `View ${item.title} case study on Behance (opens in a new tab)` : `Preview ${item.title}`);
+      if (destination) { card.href = destination; card.target = "_blank"; card.rel = "noopener noreferrer"; }
+      else { card.type = "button"; card.setAttribute("aria-haspopup", "dialog"); card.addEventListener("click", () => openPreview(item, card)); }
+      const media = document.createElement("span"); media.className = "strip-media";
+      const image = document.createElement("img"); image.src = imageUrl(item); image.alt = ""; image.loading = "lazy"; image.decoding = "async";
+      const detail = document.createElement("span"); detail.className = "strip-detail";
+      const desc = document.createElement("small"); desc.textContent = descriptions[item.id] || item.caption; detail.append(desc); media.append(image, detail);
+      const info = document.createElement("span"); info.className = "strip-card-info";
+      const title = document.createElement("strong"); title.textContent = item.title.replace(/ Logo$/, "");
+      const icon = document.createElement("span"); icon.className = "strip-card-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = destination ? "↗" : "+";
+      info.append(title, icon); card.append(media, info); track.append(card);
+    });
+    const controls = [...document.querySelectorAll(`[aria-controls="${collection.id}"][data-strip-scroll]`)];
+    const updateControls = () => {
+      const max = Math.max(0, track.scrollWidth - track.clientWidth);
+      controls.forEach(button => { button.disabled = Number(button.dataset.stripScroll) < 0 ? track.scrollLeft <= 2 : track.scrollLeft >= max - 2; });
+    };
+    controls.forEach(button => button.addEventListener("click", () => track.scrollBy({left: Number(button.dataset.stripScroll) * track.clientWidth * .72, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"})));
+    track.addEventListener("scroll", updateControls, {passive:true});
+    window.addEventListener("resize", updateControls, {passive:true});
+    updateControls();
+  });
 }
 
 const copyEmail = document.getElementById("copy-email");
