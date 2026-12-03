@@ -1,0 +1,26 @@
+/* Beyond Design only. The original grid remains the resting layout. */
+#beyond-design .personal-drag-hint { min-height: 76px; }
+#beyond-design .personal-drag-hint [hidden] { display: none !important; }
+#beyond-design .personal-unfold-now {
+  display: block; margin: 8px auto 0; padding: 5px 14px; min-height: 36px;
+  border: 1px solid #d4d7cc; border-radius: 99px; background: #fff;
+  color: #28753c; font: 600 .78rem 'DM Sans', sans-serif; cursor: pointer;
+}
+#beyond-design .personal-unfold-now:hover { background: #e8f3e9; }
+#beyond-design .personal-unfold-now:focus-visible { outline: 2px solid #28753c; outline-offset: 3px; }
+#beyond-design #personal-layout.is-unfolding > figure {
+  translate: var(--unfold-x, 0px) var(--unfold-y, 0px);
+  transform: rotate(var(--unfold-angle, 0deg)); rotate: none;
+  scale: var(--unfold-scale, 1); transition: none !important;
+  cursor: default; pointer-events: none;
+}
+#beyond-design #personal-layout.is-unfolding > .board-scribble {
+  opacity: var(--annotation-opacity, 0); transition: none !important;
+}
+#beyond-design #personal-layout.is-unfolding .personal-move-handle { visibility: hidden; }
+#beyond-design #personal-layout.is-interactive > figure { rotate: none; }
+#beyond-design #personal-layout.is-interactive > .board-scribble { transition: opacity .25s ease; }
+#beyond-design .personal-reset[aria-disabled="true"] { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  #beyond-design #personal-layout > figure, #beyond-design #personal-layout > .board-scribble { transition: none !important; }
+}

@@ -65,6 +65,7 @@
 <link rel="stylesheet" href="css/portfolio-motion.css">
 <link rel="stylesheet" href="css/footer-polish.css">
 <link rel="stylesheet" href="css/connect-dock.css">
+<link rel="stylesheet" href="css/beyond-design.css">
 </head>
 
 <body class="home-paper">
@@ -874,7 +875,11 @@
           <div><p class="paper-label">A little life outside the pixels</p><h2>Beyond<span>Design</span></h2></div>
           <p>There's more to me than Figma files.</p>
         </header>
-        <p class="personal-drag-hint" id="personal-drag-hint" hidden>Go on, move things around. It's your canvas now. <span aria-hidden="true">↴</span><small>Drag a photo or note, or use its move handle. Keyboard: focus a piece and use the arrow keys.</small></p>
+        <div class="personal-drag-hint" id="personal-drag-hint" hidden>
+          <span class="personal-unfold-copy">There's more to unfold. <span aria-hidden="true">&#8595;</span></span>
+          <span class="personal-open-copy" hidden>Go on, make a little mess.<small>Drag things around. It's your canvas now. Use the move handles on touch screens or arrow keys on a focused handle.</small></span>
+          <button type="button" class="personal-unfold-now" aria-controls="personal-layout">Unfold now</button>
+        </div>
         <div class="personal-layout" id="personal-layout">
           <figure class="paper-frame personal-photo fashion-frame">
             <img src="assets/images/hobbies/fashiondesigning.webp" alt="Fashion sketches and dress forms" loading="lazy" width="736" height="981">
@@ -1001,6 +1006,7 @@
   <script src="data/gallery-data.js" defer></script>
   <script src="js/home-details.js" defer></script>
 <script src="js/portfolio-motion.js" defer></script>
+<script src="js/beyond-design.js" defer></script>
 <div class="connect-dock" aria-label="Quick navigation">
   <button type="button" class="dock-menu" data-dock-open="menu" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="dock-menu-dialog" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   <button type="button" class="dock-connect" data-dock-open="contact" aria-haspopup="dialog" aria-controls="dock-contact-dialog" aria-expanded="false"><span class="dock-label">Say Hi!</span></button>
