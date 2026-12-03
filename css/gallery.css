@@ -1,3 +1,4 @@
+
 /* =========================================================
    VISUALS / GALLERY PAGE
    Uses the portfolio design system from main.css.
@@ -169,6 +170,7 @@
 .gallery-item-button:is(:hover, :focus-visible) .gallery-item-media {
   border-color: var(--accent);
 }
+
 
 /* =========================================================
    CARD INFORMATION
@@ -437,16 +439,62 @@
 
   transition:
     background-color .3s ease,
-    transform .4s var(--ease-spring),
+    color .3s ease,
+    border-color .3s ease,
+    transform .4s var(--ease-spring, ease),
     box-shadow .3s ease;
 }
 
-.gallery-lightbox-close:hover,
+
+/* Close button */
+
+.gallery-lightbox-close {
+  top: 16px;
+  right: 16px;
+
+  transform-origin: center;
+}
+
+
+/* Close button hover interaction */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .gallery-lightbox-page .gallery-lightbox-close:hover {
+    background: var(--accent, #4fae62);
+    border-color: var(--accent, #4fae62);
+    color: #141414;
+
+    transform: scale(1.08) rotate(90deg);
+
+    box-shadow:
+      0 0 0 6px rgba(79, 174, 98, .15),
+      0 8px 20px rgba(0, 0, 0, .18);
+  }
+
+}
+
+
+/* Close button press interaction */
+
+.gallery-lightbox-page .gallery-lightbox-close:active {
+  background: var(--accent, #4fae62);
+  color: #141414;
+
+  transform: scale(.95);
+}
+
+
+/* Navigation arrows */
+
 .gallery-lightbox-nav:hover {
   background: var(--accent);
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(0, 0, 0, .16);
 }
+
+
+/* Keyboard accessibility */
 
 .gallery-lightbox-close:focus-visible,
 .gallery-lightbox-nav:focus-visible {
@@ -454,10 +502,14 @@
   outline-offset: 3px;
 }
 
-.gallery-lightbox-close {
-  top: 16px;
-  right: 16px;
+.gallery-lightbox-page .gallery-lightbox-close:focus-visible {
+  background: var(--accent, #4fae62);
+  border-color: var(--accent, #4fae62);
+  color: #141414;
+  outline: 2px solid var(--accent, #4fae62);
+  outline-offset: 4px;
 }
+
 
 .gallery-lightbox-nav {
   top: 45%;
@@ -481,12 +533,28 @@ body.lightbox-open {
    ========================================================= */
 
 @media (max-width: 900px) {
-  .gallery-grid-page { column-count: 2; }
+
+  .gallery-grid-page {
+    column-count: 2;
+  }
+
 }
 
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
 @media (max-width: 640px) {
-  .gallery-hero h1 { font-size: clamp(2.8rem, 11vw, 4.4rem); }
-  .gallery-hero p:not(.eyebrow) { margin-top: 18px; }
+
+  .gallery-hero h1 {
+    font-size: clamp(2.8rem, 11vw, 4.4rem);
+  }
+
+  .gallery-hero p:not(.eyebrow) {
+    margin-top: 18px;
+  }
+
   .gallery-toolbar-page {
     align-items: flex-start;
     flex-direction: column;
@@ -494,8 +562,14 @@ body.lightbox-open {
     margin-bottom: 20px;
     padding-bottom: 12px;
   }
-  .gallery-filter-list button { padding-inline: 12px; }
-  .gallery-item-info h2 { font-size: .95rem; }
+
+  .gallery-filter-list button {
+    padding-inline: 12px;
+  }
+
+  .gallery-item-info h2 {
+    font-size: .95rem;
+  }
 
   .gallery-empty-page {
     margin-top: 40px;
@@ -546,6 +620,7 @@ body.lightbox-open {
   .gallery-lightbox-nav.next {
     right: 10px;
   }
+
 }
 
 
@@ -563,15 +638,36 @@ body.lightbox-open {
   .gallery-lightbox-nav {
     transition: none;
   }
+
+  .gallery-lightbox-page .gallery-lightbox-close:hover,
+  .gallery-lightbox-page .gallery-lightbox-close:active {
+    transform: none;
+  }
+
 }
 
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
 @media (max-width: 480px) {
-  .gallery-grid-page { column-count: 1; }
+
+  .gallery-grid-page {
+    column-count: 1;
+  }
+
 }
+
+
+/* =========================================================
+   GALLERY CONTACT
+   ========================================================= */
 
 .gallery-contact {
   padding-block: 26px 40px;
   border-top: 1px solid var(--line);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -584,9 +680,43 @@ body.lightbox-open {
   font-size: clamp(1.4rem, 3vw, 2rem);
 }
 
-.gallery-lightbox-image-wrap { position: relative; }
-#gallery-lightbox-image[hidden], #gallery-image-retry[hidden] { display: none; }
-.gallery-image-feedback { text-align: center; color: #eee; max-width: 420px; padding: 16px; }
-.gallery-image-feedback:has(#gallery-image-status:empty) { display: none; }
-#gallery-image-retry { margin-top: 12px; padding: 10px 20px; border: 1px solid #aaa; border-radius: 999px; background: #f6f5f1; color: #111; font: inherit; cursor: pointer; }
-#gallery-image-retry:focus-visible { outline: 2px solid #83d396; outline-offset: 4px; }
+
+/* =========================================================
+   IMAGE LOADING & ERROR STATES
+   ========================================================= */
+
+.gallery-lightbox-image-wrap {
+  position: relative;
+}
+
+#gallery-lightbox-image[hidden],
+#gallery-image-retry[hidden] {
+  display: none;
+}
+
+.gallery-image-feedback {
+  text-align: center;
+  color: #eee;
+  max-width: 420px;
+  padding: 16px;
+}
+
+.gallery-image-feedback:has(#gallery-image-status:empty) {
+  display: none;
+}
+
+#gallery-image-retry {
+  margin-top: 12px;
+  padding: 10px 20px;
+  border: 1px solid #aaa;
+  border-radius: 999px;
+  background: #f6f5f1;
+  color: #111;
+  font: inherit;
+  cursor: pointer;
+}
+
+#gallery-image-retry:focus-visible {
+  outline: 2px solid #83d396;
+  outline-offset: 4px;
+}
