@@ -11,7 +11,7 @@
 window.GALLERY_ITEMS = [
   {
     "id": "branding-01",
-    "projectUrl": "",
+    "projectUrl": "https://www.behance.net/gallery/259427565/Trade-Logistics-Logo-Design",
     "category": "branding",
     "title": "Eliteast Multitrade Pvt Ltd Logo",
     "caption": "Logo & identity design.",
