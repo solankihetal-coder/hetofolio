@@ -5070,3 +5070,93 @@
 @media (prefers-reduced-motion: reduce) {
   #testimonial .testimonial-card, #testimonial .testimonial-card:hover { transform: none; translate: none; }
 }
+
+
+
+/* =========================================================
+   V95 — HERO AVAILABILITY / APPROVAL STAMP
+   Append to the end of your existing css/main.css.
+   ========================================================= */
+body.home-paper #home .hero-copy > p.eyebrow:has(> .status-dot) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 15px;
+  border: 2px solid #327b46;
+  border-radius: 2px;
+  outline: 1px dashed #327b46;
+  outline-offset: -5px;
+  background: transparent;
+  color: #327b46;
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(.65rem, 1.1vw, .76rem);
+  font-weight: 800;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  transform-origin: center;
+  cursor: default;
+}
+body.home-paper #home .hero-copy > p.eyebrow > .status-dot {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none !important;
+  transform: none;
+}
+body.home-paper #home .hero-copy > p.eyebrow > .status-dot::before {
+  content: "✳";
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  animation: none !important;
+  transform: none;
+}
+body.home-paper #home .hero-copy > p.eyebrow > .status-dot::after {
+  content: none;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.page-ready body.home-paper #home .hero-copy.is-visible > p.eyebrow:has(> .status-dot) {
+    animation: heroAvailabilityStamp95 .65s cubic-bezier(.2,.75,.3,1) .7s both;
+  }
+  @keyframes heroAvailabilityStamp95 {
+    0% { opacity: 0; transform: translate3d(0,-12px,0) scale(1.65) rotate(-12deg); }
+    55% { opacity: 1; transform: translate3d(0,0,0) scale(.94) rotate(-4deg); }
+    76% { opacity: 1; transform: scale(1.035) rotate(-4deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  }
+}
+@media (max-width: 480px) {
+  body.home-paper #home .hero-copy > p.eyebrow:has(> .status-dot) {
+    padding: 8px 12px;
+    letter-spacing: .09em;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.home-paper #home .hero-copy > p.eyebrow:has(> .status-dot) {
+    animation: none !important;
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
