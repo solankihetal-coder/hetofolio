@@ -66,6 +66,7 @@
 <link rel="stylesheet" href="css/footer-polish.css">
 <link rel="stylesheet" href="css/connect-dock.css">
 <link rel="stylesheet" href="css/beyond-design.css">
+<link rel="stylesheet" href="css/reactions.css">
 </head>
 
 <body class="home-paper">
@@ -956,6 +957,29 @@
       </div>
     </section> -->
 
+    <!-- ========================= PORTFOLIO REACTIONS ========================= -->
+    <section id="portfolio-reactions" aria-labelledby="reaction-heading">
+      <div class="container">
+        <div class="reaction-card">
+          <p class="reaction-kicker">A little validation never hurt.</p>
+          <h2 id="reaction-heading">What's the <em>vibe?</em></h2>
+          <p class="reaction-sub">Be nice. My pixels have feelings too.</p>
+          <div class="reaction-options" role="group" aria-label="React to the portfolio">
+            <button type="button" class="reaction-button" data-reaction="love" aria-label="Love it" aria-pressed="false"><span aria-hidden="true">❤️</span></button>
+            <button type="button" class="reaction-button" data-reaction="fire" aria-label="Fire" aria-pressed="false"><span aria-hidden="true">🔥</span></button>
+            <button type="button" class="reaction-button" data-reaction="heart-eyes" aria-label="Adore it" aria-pressed="false"><span aria-hidden="true">😍</span></button>
+            <button type="button" class="reaction-button" data-reaction="clap" aria-label="Well done" aria-pressed="false"><span aria-hidden="true">👏</span></button>
+            <button type="button" class="reaction-button" data-reaction="mind-blown" aria-label="Mind blown" aria-pressed="false"><span aria-hidden="true">🤯</span></button>
+            <button type="button" class="reaction-button" data-reaction="sparkles" aria-label="Love the details" aria-pressed="false"><span aria-hidden="true">✨</span></button>
+          </div>
+          <p class="reaction-status" role="status" aria-live="polite">Drop a reaction. No essays required.</p>
+          <a class="reaction-feedback" href="mailto:hetaljsolanki01@gmail.com?subject=Portfolio%20feedback">Got more to say? Leave feedback ↗</a>
+          <p class="reaction-privacy">No login required. A random browser ID lets you change your reaction.</p>
+          <noscript><p>Enable JavaScript to react, or use the feedback email link.</p></noscript>
+        </div>
+      </div>
+    </section>
+
     <!-- ========================= FINAL CTA ========================= -->
     <section class="final-cta" id="contact">
       <div class="container final-cta-inner reveal">
@@ -1026,5 +1050,6 @@
   <p class="dock-copy-status" role="status" aria-live="polite"></p>
 </dialog>
 <script src="js/connect-dock.js" defer></script>
+<script src="js/reactions.js" defer></script>
 </body>
 </html>
