@@ -75,6 +75,39 @@
     const send = form.querySelector('button[type=submit]');
     const count = form.querySelector('#note-count');
     const noteStatus = form.querySelector('.reaction-note-status');
+    // Opt-in contact details; no contact data is stored in the browser.
+    const connect = document.createElement('div');
+    connect.className = 'reaction-connect';
+    connect.innerHTML = `<label class="reaction-connect-toggle"><input type="checkbox" id="note-connect" aria-controls="note-contact-panel"> <span>Would love to connect with you!</span></label>
+      <div id="note-contact-panel" hidden>
+        <label for="note-contact">Let's make it happen. ✳</label>
+        <input id="note-contact" type="text" maxlength="254" placeholder="Your email or LinkedIn profile" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="note-contact-help">
+        <p id="note-contact-help">Shared privately with me, only so I can reach out. Use an email or a full LinkedIn profile URL.</p>
+      </div>`;
+    form.querySelector('.reaction-note-meta').after(connect);
+    const optIn = connect.querySelector('#note-connect');
+    const panel = connect.querySelector('#note-contact-panel');
+    const contact = connect.querySelector('#note-contact');
+    const followUp = document.createElement('a');
+    followUp.className = 'reaction-connect-link';
+    followUp.href = '#contact'; followUp.textContent = "Let's connect ↗";
+    followUp.hidden = true; noteStatus.after(followUp);
+    const privacyDetails = root.querySelector('.reaction-privacy-details p');
+    if (configured) privacy.textContent = 'No login. Anonymous by default.';
+    if (privacyDetails) privacyDetails.textContent = 'A random browser identifier remembers your reaction and helps limit repeat notes. Feedback is stored privately in Supabase and is not publicly displayed. Contact details are optional and used only to respond to your request. Please avoid sharing personal information in the note itself.';
+    function validContact(value) {
+      if (!value || value.length > 254) return false;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return true;
+      return /^https:\/\/(?:www\.)?linkedin\.com\/in\/[a-z0-9_%.-]+\/?$/i.test(value);
+    }
+    function syncContact() {
+      panel.hidden = !optIn.checked;
+      contact.disabled = !optIn.checked || noteBusy;
+      contact.required = optIn.checked;
+      optIn.disabled = noteBusy;
+      if (!optIn.checked) contact.value = '';
+      contact.setCustomValidity(optIn.checked && contact.value.trim() && !validContact(contact.value.trim()) ? 'Enter an email or full LinkedIn profile URL (without tracking parameters).' : '');
+    }
     let noteBusy = false;
     const cooldownKey = 'hetofolio-note-cooldown-v1:' + state.id;
     const cooldownSeconds = 10;
@@ -89,7 +122,8 @@
     cooldown.append(countdown, bar); noteStatus.after(cooldown);
     function updateNote() {
       count.textContent = `${input.value.length}/150`;
-      send.disabled = noteBusy || !configured || Date.now() < until || !input.value.trim() || input.value.length > 150;
+      syncContact();
+      send.disabled = noteBusy || (optIn.checked && !validContact(contact.value.trim())) || !configured || Date.now() < until || !input.value.trim() || input.value.length > 150;
     }
     function noteMessage(text, error = false) {
       noteStatus.textContent = text;
@@ -124,19 +158,24 @@
     form.hidden = false;
     updateNote();
     if (!configured) noteMessage('Written feedback is unavailable in preview mode.', true);
+    optIn.addEventListener('change', updateNote);
+    contact.addEventListener('input', updateNote);
     input.addEventListener('input', () => { if (!noteBusy && Date.now() >= until) noteMessage(''); updateNote(); });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const message = input.value.trim();
+      const contactValue = optIn.checked ? contact.value.trim() : null;
+      if (optIn.checked && !validContact(contactValue)) return;
+      followUp.hidden = true;
       if (noteBusy || !configured || Date.now() < until || !message || message.length > 150) return;
       noteBusy = true; input.readOnly = true; updateNote();
       noteMessage('Sending your little note…');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetch(PROJECT_URL.replace(/\/$/, '') + '/rest/v1/rpc/submit_portfolio_feedback', {
+        const response = await fetch(PROJECT_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + (contactValue ? 'submit_portfolio_feedback_with_contact' : 'submit_portfolio_feedback'), {
           method: 'POST', headers: {apikey: PUBLIC_KEY, 'Content-Type': 'application/json'},
-          body: JSON.stringify({p_visitor: state.id, p_message: message}), signal: controller.signal
+          body: JSON.stringify({p_visitor: state.id, p_message: message, ...(contactValue ? {p_contact: contactValue} : {})}), signal: controller.signal
         });
         if (!response.ok) {
           const error = await response.json().catch(() => ({}));
@@ -149,7 +188,9 @@
           throw new Error('Feedback request failed');
         }
         input.value = '';
-        noteMessage('A little note, a lot of appreciation. ♡');
+        optIn.checked = false; contact.value = '';
+        followUp.hidden = false;
+        noteMessage(contactValue ? 'Note received. Thanks for sharing your details! ♡' : 'A little note, a lot of appreciation. ♡');
         startCooldown();
       } catch (_) {
         noteMessage('Oops. Your words got lost in the pixels. Try again?', true);

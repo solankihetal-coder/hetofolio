@@ -281,3 +281,15 @@
   }
   #portfolio-reactions .reaction-card > noscript { grid-column: 1 / -1; }
 }
+
+/* V97: optional connection details. Scoped to the existing feedback form. */
+#portfolio-reactions .reaction-connect {margin:12px 5px 0;min-width:0;}
+#portfolio-reactions .reaction-connect .reaction-connect-toggle {display:flex;align-items:center;gap:8px;min-height:36px;margin:0;cursor:pointer;font-size:.85rem;color:#327342;}
+#portfolio-reactions #note-connect {width:17px;height:17px;flex:none;accent-color:#327342;cursor:pointer;}
+#portfolio-reactions #note-contact-panel[hidden],#portfolio-reactions .reaction-connect-link[hidden] {display:none!important;}
+#portfolio-reactions #note-contact-panel {padding:10px 0 4px;}
+#portfolio-reactions #note-contact-panel label {margin:0 0 7px;color:#327342;font:600 1.15rem/1.4 'Caveat',cursive;}
+#portfolio-reactions #note-contact {display:block;box-sizing:border-box;width:100%;min-width:0;border:1px solid #cfcdc4;border-radius:22px;background:#fffdf8;color:#222;padding:11px 14px;font:400 16px/1.4 'DM Sans',sans-serif;}
+#portfolio-reactions #note-contact:focus-visible,#portfolio-reactions #note-connect:focus-visible,#portfolio-reactions .reaction-connect-link:focus-visible {outline:2px solid #327342;outline-offset:3px;}
+#portfolio-reactions #note-contact-help {margin:7px 4px 0;color:#655d6c;font:400 .76rem/1.5 'DM Sans',sans-serif;}
+#portfolio-reactions .reaction-connect-link {display:inline-block;align-self:flex-start;margin:7px 5px;color:#327342;font:600 .85rem/1.5 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;}
