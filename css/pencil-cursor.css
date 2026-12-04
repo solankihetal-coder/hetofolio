@@ -1,0 +1,15 @@
+/* v98: load after all existing styles. Native SVG cursors retain precise hotspots. */
+#portfolio-pencil-effects { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 9998; }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  body { --portfolio-cursor: url('../assets/icons/pencil.svg') 2 26; cursor: var(--portfolio-cursor), auto; }
+  body :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"]), .hero-frame > img) { cursor: url('../assets/icons/pencil-hover.svg') 2 26, pointer; }
+  body :is(#personal-layout.is-interactive:not(.is-unfolding) > figure, .personal-move-handle):not(:disabled) { cursor: url('../assets/icons/pencil.svg') 2 26, grab; }
+  body :is(#personal-layout .is-dragging, #personal-layout .is-dragging *, #personal-layout .personal-move-handle:active) { cursor: url('../assets/icons/pencil-drag.svg') 2 26, grabbing; }
+  body :is(input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"], [role="textbox"]) { cursor: text; }
+  body :is(button:disabled, input:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  body { --portfolio-cursor: auto; cursor: auto; }
+  body :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"]), .hero-frame > img) { cursor: pointer; }
+  #portfolio-pencil-effects { display: none; }
+}
