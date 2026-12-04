@@ -77,14 +77,15 @@
     const noteStatus = form.querySelector('.reaction-note-status');
     let noteBusy = false;
     const cooldownKey = 'hetofolio-note-cooldown-v1:' + state.id;
-    const duration = 60000;
+    const cooldownSeconds = 10;
+    const duration = cooldownSeconds * 1000;
     let until = 0, ticker = null;
     try { until = Math.min(Date.now() + duration, Number(localStorage.getItem(cooldownKey)) || 0); } catch (_) {}
     const cooldown = document.createElement('div');
     cooldown.className = 'reaction-note-cooldown'; cooldown.hidden = true;
     const countdown = document.createElement('p');
     const bar = document.createElement('progress');
-    bar.max = 60; bar.value = 0; bar.setAttribute('aria-label', 'Time elapsed before another note can be sent');
+    bar.max = cooldownSeconds; bar.value = 0; bar.setAttribute('aria-label', 'Time elapsed before another note can be sent');
     cooldown.append(countdown, bar); noteStatus.after(cooldown);
     function updateNote() {
       count.textContent = `${input.value.length}/150`;
@@ -98,16 +99,16 @@
       const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
       cooldown.hidden = !remaining;
       if (remaining) {
-        countdown.textContent = `More thoughts? You can send another note in ${remaining}s.`;
-        bar.value = 60 - remaining;
+        countdown.textContent = `More thoughts? Give me ${remaining} second${remaining === 1 ? '' : 's'}. ♡`;
+        bar.value = cooldownSeconds - remaining;
       } else if (ticker !== null) {
         clearInterval(ticker); ticker = null;
         noteMessage('Ready for another little note. ♡');
       }
       updateNote();
     }
-    function startCooldown(seconds = 60) {
-      until = Date.now() + Math.min(60, Math.max(1, seconds)) * 1000;
+    function startCooldown(seconds = cooldownSeconds) {
+      until = Date.now() + Math.min(cooldownSeconds, Math.max(1, seconds)) * 1000;
       try { localStorage.setItem(cooldownKey, String(until)); } catch (_) {}
       if (ticker === null) ticker = setInterval(tick, 250);
       tick();
@@ -140,7 +141,7 @@
         if (!response.ok) {
           const error = await response.json().catch(() => ({}));
           if (error.code === 'P0001' && error.message === 'Please wait before sending another note') {
-            const seconds = /^\d+$/.test(String(error.details || '')) ? Number(error.details) : 60;
+            const seconds = /^\d+$/.test(String(error.details || '')) ? Number(error.details) : cooldownSeconds;
             noteMessage('');
             startCooldown(seconds);
             return;
