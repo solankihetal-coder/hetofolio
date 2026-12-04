@@ -192,3 +192,13 @@
 #portfolio-reactions .reaction-privacy-details p {position:absolute;z-index:5;bottom:100%;right:0;width:min(280px,70vw);padding:12px;background:#fffdf8;border:1px solid #deddd8;border-radius:10px;box-shadow:0 6px 20px #0002;}
 @media(max-width:480px){#portfolio-reactions .reaction-note-form{margin-top:32px;}#portfolio-reactions #portfolio-note{font-size:16px;padding-inline:12px;}}
 @media(prefers-reduced-motion:reduce){#portfolio-reactions .reaction-note-send{transition:none;}}
+
+/* V92: friendly feedback cooldown, isolated from all other sections. */
+#portfolio-reactions .reaction-note-cooldown[hidden] {display:none;}
+#portfolio-reactions .reaction-note-cooldown {margin-top:8px;color:#28753c;font:500 .85rem/1.5 'DM Sans',sans-serif;}
+#portfolio-reactions .reaction-note-cooldown p {margin:0 0 8px;}
+#portfolio-reactions .reaction-note-cooldown progress {display:block;width:100%;height:5px;border:0;border-radius:999px;overflow:hidden;background:#deddd8;appearance:none;accent-color:#4fae62;}
+#portfolio-reactions .reaction-note-cooldown progress::-webkit-progress-bar {background:#deddd8;border-radius:999px;}
+#portfolio-reactions .reaction-note-cooldown progress::-webkit-progress-value {background:#4fae62;border-radius:999px;}
+#portfolio-reactions .reaction-note-cooldown progress::-moz-progress-bar {background:#4fae62;border-radius:999px;}
+#portfolio-reactions .reaction-note-status:empty {min-height:0;margin:0;}

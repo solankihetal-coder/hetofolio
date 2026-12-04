@@ -76,24 +76,58 @@
     const count = form.querySelector('#note-count');
     const noteStatus = form.querySelector('.reaction-note-status');
     let noteBusy = false;
+    const cooldownKey = 'hetofolio-note-cooldown-v1:' + state.id;
+    const duration = 60000;
+    let until = 0, ticker = null;
+    try { until = Math.min(Date.now() + duration, Number(localStorage.getItem(cooldownKey)) || 0); } catch (_) {}
+    const cooldown = document.createElement('div');
+    cooldown.className = 'reaction-note-cooldown'; cooldown.hidden = true;
+    const countdown = document.createElement('p');
+    const bar = document.createElement('progress');
+    bar.max = 60; bar.value = 0; bar.setAttribute('aria-label', 'Time elapsed before another note can be sent');
+    cooldown.append(countdown, bar); noteStatus.after(cooldown);
     function updateNote() {
       count.textContent = `${input.value.length}/150`;
-      send.disabled = noteBusy || !configured || !input.value.trim() || input.value.length > 150;
+      send.disabled = noteBusy || !configured || Date.now() < until || !input.value.trim() || input.value.length > 150;
     }
     function noteMessage(text, error = false) {
       noteStatus.textContent = text;
       noteStatus.dataset.error = String(error);
     }
+    function tick() {
+      const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      cooldown.hidden = !remaining;
+      if (remaining) {
+        countdown.textContent = `More thoughts? You can send another note in ${remaining}s.`;
+        bar.value = 60 - remaining;
+      } else if (ticker !== null) {
+        clearInterval(ticker); ticker = null;
+        noteMessage('Ready for another little note. ♡');
+      }
+      updateNote();
+    }
+    function startCooldown(seconds = 60) {
+      until = Date.now() + Math.min(60, Math.max(1, seconds)) * 1000;
+      try { localStorage.setItem(cooldownKey, String(until)); } catch (_) {}
+      if (ticker === null) ticker = setInterval(tick, 250);
+      tick();
+    }
+    if (until > Date.now()) { ticker = setInterval(tick, 250); tick(); }
+    window.addEventListener('storage', event => {
+      if (event.key !== cooldownKey) return;
+      const next = Number(event.newValue) || 0;
+      if (next > Date.now()) { until = Math.min(next, Date.now() + duration); if (ticker === null) ticker = setInterval(tick, 250); tick(); }
+    });
     // Persist the ID even when a visitor sends a note without reacting.
     save();
     form.hidden = false;
     updateNote();
     if (!configured) noteMessage('Written feedback is unavailable in preview mode.', true);
-    input.addEventListener('input', () => { if (!noteBusy) noteMessage(''); updateNote(); });
+    input.addEventListener('input', () => { if (!noteBusy && Date.now() >= until) noteMessage(''); updateNote(); });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const message = input.value.trim();
-      if (noteBusy || !configured || !message || message.length > 150) return;
+      if (noteBusy || !configured || Date.now() < until || !message || message.length > 150) return;
       noteBusy = true; input.readOnly = true; updateNote();
       noteMessage('Sending your little note…');
       const controller = new AbortController();
@@ -106,13 +140,16 @@
         if (!response.ok) {
           const error = await response.json().catch(() => ({}));
           if (error.code === 'P0001' && error.message === 'Please wait before sending another note') {
-            noteMessage('One little note at a time! Try again in a minute.', true);
+            const seconds = /^\d+$/.test(String(error.details || '')) ? Number(error.details) : 60;
+            noteMessage('');
+            startCooldown(seconds);
             return;
           }
           throw new Error('Feedback request failed');
         }
         input.value = '';
         noteMessage('A little note, a lot of appreciation. ♡');
+        startCooldown();
       } catch (_) {
         noteMessage('Oops. Your words got lost in the pixels. Try again?', true);
       } finally {
