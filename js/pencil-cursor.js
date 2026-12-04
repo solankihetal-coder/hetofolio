@@ -1,4 +1,4 @@
-/* v99: playful pencil trails + celebratory sparkle burst; decorative only. */
+/* v100: temporary freehand sketching, plus v99 cursor effects. */
 (() => {
   'use strict';
   if (document.getElementById('portfolio-pencil-effects')) return;
@@ -13,6 +13,20 @@
   let lastScrollX = window.scrollX;
   let lastScrollY = window.scrollY;
   let pressed = false;
+  let pending = null, active = null, drawings = [];
+  const HOLD = 3000, FADE = 800, THRESHOLD = 6;
+  const drawBlocked = 'a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
+  function canStart(e) {
+    return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
+  }
+  function resetDrawing() { pending = active = null; drawings = []; }
+  function finish(e, cancelled = false) {
+    if (!pending && !active) return;
+    if (e && e.pointerId !== (active || pending).id) return;
+    if (active) { active.released = performance.now(); active = null; }
+    else if (pending && !cancelled && safe(e.clientX,e.clientY)) addSparkleBurst(pending.x,pending.y);
+    pending = null; schedule();
+  }
 
   const TRAIL_LIFE = 440;
   const SPARKLE_LIFE = 540;
@@ -37,6 +51,7 @@
   function clearEffects() {
     trails = [];
     sparkles = [];
+    resetDrawing();
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -107,7 +122,7 @@
 
     // Trails
     for (const t of trails) {
-      const age = (now - t.t) / TRAIL_LIFE;
+      const age = Math.max(0, (now - t.t) / TRAIL_LIFE);
       const alpha = Math.max(0, (1 - age)) * 0.72;
       if (!alpha) continue;
       // extra safety
@@ -126,7 +141,7 @@
 
     // Sparkle burst
     for (const s of sparkles) {
-      const age = (now - s.t) / SPARKLE_LIFE;
+      const age = Math.max(0, (now - s.t) / SPARKLE_LIFE);
       const eased = 1 - Math.pow(1 - Math.min(age, 1), 3);
       const x = s.x + s.vx * eased;
       const y = s.y + s.vy * eased;
@@ -136,7 +151,18 @@
       drawSparkle(x, y, size, rotation, alpha, Math.max(1.1, 1.7 - age * 0.4));
     }
 
-    if (trails.length || sparkles.length) schedule();
+    drawings = drawings.filter(d => d.released === null || now - d.released < HOLD + FADE);
+    for (const d of drawings) {
+      const p = d.points;
+      if (p.length < 2) continue;
+      const alpha = d.released === null ? .85 : .85 * Math.max(0, 1 - Math.max(0, now - d.released - HOLD) / FADE);
+      ctx.strokeStyle = `rgba(${TRAIL_COLOR},${alpha})`;
+      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+      for (let i=1;i<p.length-1;i++) ctx.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+      ctx.lineTo(p[p.length-1].x,p[p.length-1].y); ctx.stroke();
+    }
+    if (trails.length || sparkles.length || drawings.some(d=>d.released !== null)) schedule();
   }
 
   function addSparkleBurst(x, y) {
@@ -204,34 +230,40 @@
   }
 
   window.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || !media.matches) {
-      pointer = null;
-      clearEffects();
-      return;
+    if (e.pointerType !== 'mouse' || !media.matches) return;
+    pointer = { x:e.clientX, y:e.clientY };
+    if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
+    if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
+      if (window.getSelection()?.toString() || document.querySelector('.is-dragging')) { pending=null; return; }
+      active={id:pending.id,points:[{x:pending.x,y:pending.y}],released:null};
+      drawings.push(active); if(drawings.length>24) drawings.shift(); pending=null;
+      trails=[];
     }
-    pointer = { x: e.clientX, y: e.clientY };
-    if (!safe(pointer.x, pointer.y)) clearEffects();
-  }, { passive: true });
-
+    if(active && active.id===e.pointerId){
+      const p=active.points, last=p[p.length-1];
+      if(Math.hypot(pointer.x-last.x,pointer.y-last.y)>=1){p.push(pointer); if(p.length>6000)p.shift(); schedule();}
+    }
+  }, {passive:true});
   window.addEventListener('pointerdown', e => {
-    pressed = true;
-    clearEffects();
-    if (e.pointerType === 'mouse' && e.button === 0 && ctx && safe(e.clientX, e.clientY)) {
-      addSparkleBurst(e.clientX, e.clientY);
-    }
-  }, { passive: true });
-
-  window.addEventListener('pointerup', () => { pressed = false; }, { passive: true });
-  window.addEventListener('pointercancel', () => { pressed = false; pointer = null; clearEffects(); }, { passive: true });
+    if(e.pointerType!=='mouse'||e.button!==0||!ctx||!media.matches)return;
+    pressed=true; pending=null; trails=[];
+    if(canStart(e)&&!e.defaultPrevented) pending={id:e.pointerId,x:e.clientX,y:e.clientY};
+    schedule();
+  }, {passive:true});
+  window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;}}, {passive:true});
+  window.addEventListener('pointercancel', e=>{finish(e,true);pressed=false;pointer=null;}, {passive:true});
 
   window.addEventListener('scroll', () => {
     const dx = window.scrollX - lastScrollX;
     const dy = window.scrollY - lastScrollY;
     lastScrollX = window.scrollX;
     lastScrollY = window.scrollY;
+    resetDrawing();
     addScrollTrail(dx, dy);
+    schedule();
   }, { passive: true });
 
+  document.addEventListener('scroll', e=>{if(e.target!==document){resetDrawing();schedule();}}, {capture:true,passive:true});
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; pressed = false; clearEffects(); });
   window.addEventListener('blur', () => { pointer = null; pressed = false; clearEffects(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; pressed = false; clearEffects(); } });
