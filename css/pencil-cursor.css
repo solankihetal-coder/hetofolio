@@ -13,3 +13,10 @@
   body :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"]), .hero-frame > img) { cursor: pointer; }
   #portfolio-pencil-effects { display: none; }
 }
+
+/* v102: restore familiar navigation cursors within Work project cards. */
+.project-card, .project-card * { cursor: auto !important; }
+.project-card :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"])),
+.project-card :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"])) * { cursor: pointer !important; }
+.project-card :is(button:disabled, [aria-disabled="true"]),
+.project-card :is(button:disabled, [aria-disabled="true"]) * { cursor: not-allowed !important; }

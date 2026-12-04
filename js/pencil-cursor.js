@@ -4,7 +4,7 @@
   if (document.getElementById('portfolio-pencil-effects')) return;
 
   const media = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference)');
-  const blocked = 'a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
+  const blocked = '.project-card,a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
 
   let canvas, ctx, raf = 0;
   let trails = [];
@@ -15,7 +15,7 @@
   let pressed = false;
   let pending = null, active = null, drawings = [];
   const HOLD = 3000, FADE = 800, THRESHOLD = 6;
-  const drawBlocked = 'a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
+  const drawBlocked = '.project-card,a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
   function canStart(e) {
     return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
   }
@@ -121,6 +121,19 @@
     trails = trails.filter(t => now - t.t < TRAIL_LIFE);
     sparkles = sparkles.filter(s => now - s.t < SPARKLE_LIFE);
 
+    // Keep every decorative effect off project cards, including existing strokes.
+    ctx.save();
+    for (const card of document.querySelectorAll('.project-card')) {
+      const r = card.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
+      const left = Math.max(0, r.left), top = Math.max(0, r.top);
+      const right = Math.min(innerWidth, r.right), bottom = Math.min(innerHeight, r.bottom);
+      ctx.beginPath();
+      ctx.rect(0, 0, innerWidth, innerHeight);
+      ctx.rect(left, top, right-left, bottom-top);
+      ctx.clip('evenodd');
+    }
+
     // Catmull-Rom interpolation through measured pointer positions.
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (let i = 1; i < trails.length; i++) {
@@ -161,6 +174,7 @@
       for (let i=1;i<p.length-1;i++) ctx.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
       ctx.lineTo(p[p.length-1].x,p[p.length-1].y); ctx.stroke();
     }
+    ctx.restore();
     if (trails.length || sparkles.length || drawings.some(d=>d.released !== null)) schedule();
   }
 
@@ -185,7 +199,7 @@
   }
 
   // A visual overlay only: never intercept pointer or scrolling events.
-  const trailExcluded = 'input,textarea,select,[contenteditable],[role="textbox"],iframe,.is-dragging,.personal-move-handle';
+  const trailExcluded = '.project-card,input,textarea,select,[contenteditable],[role="textbox"],iframe,.is-dragging,.personal-move-handle';
   function trailAllowed(x,y) {
     const el = document.elementFromPoint(x,y);
     return !!el && !el.closest(trailExcluded) && !document.querySelector('.is-dragging');
