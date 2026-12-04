@@ -1,27 +1,170 @@
-/* V88 — lavender paper reaction component */
-#portfolio-reactions { padding:clamp(48px,7vw,88px) 0; color:#171717; }
-#portfolio-reactions .reaction-card { position:relative; isolation:isolate; max-width:670px; margin-inline:auto; text-align:center; padding:clamp(28px,5vw,48px) clamp(12px,4vw,36px); border:0; border-radius:1px; background:none; box-shadow:none; filter:drop-shadow(2px 9px 7px rgba(46,34,58,.13)); transform:rotate(-.7deg); }
-#portfolio-reactions .reaction-card { background:linear-gradient(#eee7f5,#eee7f5) 0 0 / 100% calc(100% - 30px) no-repeat, linear-gradient(#eee7f5,#eee7f5) 0 100% / calc(100% - 30px) 30px no-repeat, linear-gradient(135deg,#eee7f5 0 50%,transparent 50%) 100% 100% / 30px 30px no-repeat; }
-#portfolio-reactions .reaction-card::before { content:''; position:absolute; top:-13px; left:50%; width:112px; height:28px; transform:translateX(-50%) rotate(-4deg); background:#b8cea1bb; box-shadow:0 2px 3px #2221; clip-path:polygon(2% 0,100% 3%,97% 100%,0 96%,3% 75%,0 50%,3% 25%); pointer-events:none; }
-#portfolio-reactions .reaction-card::after { content:''; position:absolute; bottom:0; right:0; width:30px; height:30px; background:linear-gradient(135deg,#c6b5d5 0%,#e5daef 42%,#faf6ff 95%); clip-path:polygon(0 0,100% 0,0 100%); filter:drop-shadow(-1px -1px 1px #50405a22); pointer-events:none; }
-#portfolio-reactions .reaction-kicker { font-size:.68rem; font-weight:700; letter-spacing:.12em; color:#28683a; text-transform:uppercase; }
-#portfolio-reactions h2 { font-family:'Bricolage Grotesque','DM Sans',sans-serif; font-size:clamp(2.4rem,6vw,4rem); font-weight:800; letter-spacing:-.055em; line-height:1; margin:12px 0; }
-#portfolio-reactions h2 em { font-family:'Instrument Serif','Playfair Display',serif; font-style:italic; font-weight:400; color:#28753c; letter-spacing:-.035em; }
-#portfolio-reactions .reaction-sub { font-family:'DM Sans',sans-serif; color:#554c5c; font-size:clamp(.85rem,2vw,1rem); }
-#portfolio-reactions .reaction-options { display:flex; flex-wrap:wrap; justify-content:center; gap:clamp(8px,1.5vw,14px); margin:26px auto 18px; }
-#portfolio-reactions .reaction-button { display:grid; place-items:center; flex:0 0 auto; width:clamp(44px,8vw,60px); height:clamp(44px,8vw,60px); padding:0; border:1px solid #fff; border-radius:50%; background:#faf7fc; color:#111; font-size:clamp(1.35rem,3vw,1.9rem); line-height:1; cursor:pointer; box-shadow:0 4px 7px #52405d19; transition:transform .25s var(--ease,ease),background .2s,border-color .2s,box-shadow .2s; touch-action:manipulation; }
-#portfolio-reactions .reaction-button[aria-pressed=true] { background:#e8f3e9; border:2px solid #39834a; box-shadow:0 0 0 4px #39834a17,0 5px 10px #39834a24; }
-#portfolio-reactions .reaction-button:focus-visible,#portfolio-reactions a:focus-visible { outline:2px solid #28753c; outline-offset:4px; }
-@media(hover:hover){#portfolio-reactions .reaction-button:not(:disabled):hover { transform:translateY(-4px) scale(1.09) rotate(-4deg); }}
+/* V90 — open feedback desk; scoped to the existing V86 markup.
+   V89 reaction submission and viewport particle animation remain unchanged. */
+#portfolio-reactions {
+  padding: clamp(48px, 7vw, 88px) 0;
+  color: #171717;
+}
+#portfolio-reactions .reaction-card {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 0 clamp(4px, 2vw, 20px);
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+#portfolio-reactions .reaction-kicker {
+  color: #28683a;
+  font: 700 .72rem/1.5 'DM Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+#portfolio-reactions h2 {
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  margin: 10px 0 12px;
+}
+#portfolio-reactions h2 em {
+  font-family: 'Instrument Serif', 'Playfair Display', serif;
+  font-weight: 400;
+  font-style: italic;
+  color: #28753c;
+  letter-spacing: -.035em;
+}
+#portfolio-reactions .reaction-sub {
+  font: 400 clamp(.9rem, 2vw, 1.05rem)/1.55 'DM Sans', sans-serif;
+  color: #55534e;
+}
+#portfolio-reactions .reaction-options {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 2vw, 18px);
+  width: fit-content;
+  max-width: 100%;
+  margin: 42px auto 0;
+  padding: 30px 0 12px;
+}
+#portfolio-reactions .reaction-options::before {
+  content: 'Pick your mood!';
+  position: absolute;
+  top: -5px;
+  left: 0;
+  font: 600 1.15rem/1 'Caveat', cursive;
+  color: #28753c;
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+#portfolio-reactions .reaction-options::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 100px;
+  width: 34px;
+  height: 27px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M2 3Q29 -1 29 24M21 18L29 26L36 17' fill='none' stroke='%2328753c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  pointer-events: none;
+}
+#portfolio-reactions .reaction-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(44px, 8vw, 66px);
+  height: clamp(44px, 8vw, 66px);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #111;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  touch-action: manipulation;
+  transition: transform .24s var(--ease,ease), background .2s, border-color .2s;
+}
+#portfolio-reactions .reaction-button span { display:block; filter: drop-shadow(0 3px 2px #332b2520); }
+#portfolio-reactions .reaction-button:nth-child(odd) span { rotate: -5deg; }
+#portfolio-reactions .reaction-button:nth-child(even) span { rotate: 5deg; }
+#portfolio-reactions .reaction-button[aria-pressed=true] { background:#e8f3e9; border-color:#39834a; }
+#portfolio-reactions .reaction-button[aria-pressed=true] span { rotate:0deg; }
+#portfolio-reactions .reaction-button:focus-visible, #portfolio-reactions a:focus-visible { outline:2px solid #28753c; outline-offset:4px; }
+@media (hover:hover) {
+  #portfolio-reactions .reaction-button:not(:disabled):hover { transform: translateY(-5px) scale(1.12); }
+}
 #portfolio-reactions .reaction-button:disabled { cursor:wait; }
 #portfolio-reactions .reaction-button.reaction-pop span { animation:portfolioReactionPop .42s cubic-bezier(.2,.8,.3,1.4); }
 @keyframes portfolioReactionPop { 0%,100%{transform:scale(1)} 45%{transform:scale(1.35) rotate(-8deg)} }
-#portfolio-reactions .reaction-status { width:fit-content; max-width:100%; min-height:2.8em; margin:0 auto 8px; padding:6px 12px; font-family:'Caveat','DM Sans',sans-serif; font-size:clamp(1.1rem,2.5vw,1.45rem); font-weight:600; line-height:1.35; color:#245e32; }
-#portfolio-reactions .reaction-status.has-reaction { background:transparent; border-radius:3px 8px 4px 7px; }
-#portfolio-reactions .reaction-feedback { display:inline-block; font-size:.85rem; color:#383b2d; padding:4px 0; border:0; border-radius:0; text-decoration:underline; text-underline-offset:4px; transition:background .2s,color .2s; }
-#portfolio-reactions .reaction-feedback:hover { color:#245e32; }
-#portfolio-reactions .reaction-privacy { font-size:.72rem; color:#655d6c; margin-top:14px; }
-/* Temporary viewport overlay: does not capture clicks or affect layout. */
-.portfolio-reaction-particle { position:fixed; z-index:2147483000; pointer-events:none; user-select:none; line-height:1; transform:translate(-50%,-50%); }
-@media(max-width:480px){#portfolio-reactions .reaction-card{transform:none;} #portfolio-reactions .reaction-options { display:grid; grid-template-columns:repeat(3,52px); gap:12px; } #portfolio-reactions .reaction-button{width:52px;height:52px;} }
-@media(prefers-reduced-motion:reduce){#portfolio-reactions .reaction-button,#portfolio-reactions .reaction-button span{animation:none!important;transition:none!important;transform:none!important;} .portfolio-reaction-particle{display:none!important;} }
+/* The reply is the only paper object. No fake folded-corner overlay. */
+#portfolio-reactions .reaction-status {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(100%, 340px);
+  min-height:126px;
+  margin:27px auto 32px;
+  padding:26px 22px 20px;
+  background:#eee7f5;
+  border:0;
+  border-radius:1px;
+  box-shadow:2px 7px 9px #382b4322, 0 1px 2px #382b4312;
+  transform:rotate(-2deg);
+  text-align:center;
+  color:#302637;
+  font:600 clamp(1.2rem, 3vw, 1.65rem)/1.25 'Caveat', 'DM Sans', sans-serif;
+  overflow-wrap:anywhere;
+}
+#portfolio-reactions .reaction-status::before {
+  content:'';
+  position:absolute;
+  width:82px;
+  height:23px;
+  top:-11px;
+  left:calc(50% - 41px);
+  background:#b8cea1b8;
+  transform:rotate(5deg);
+  clip-path:polygon(2% 0,100% 3%,97% 100%,0 96%,3% 75%,0 50%,3% 25%);
+  pointer-events:none;
+}
+#portfolio-reactions .reaction-status::after {
+  content:'♡';
+  position:absolute;
+  top:8px;
+  right:12px;
+  color:#397b47;
+  font:600 1.2rem/1 'Caveat',cursive;
+  pointer-events:none;
+}
+#portfolio-reactions .reaction-status.has-reaction { color:#245e32; animation:portfolioReplyIn .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes portfolioReplyIn { from{transform:translateY(-9px) rotate(-4deg);opacity:.65} to{transform:translateY(0) rotate(-2deg);opacity:1} }
+#portfolio-reactions .reaction-feedback {
+  display:table;
+  margin:0 auto;
+  padding:4px 0;
+  color:#3d393e;
+  font:500 .86rem/1.5 'DM Sans',sans-serif;
+  text-align:center;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  border:0;
+  background:none;
+}
+#portfolio-reactions .reaction-feedback:hover {color:#245e32;}
+#portfolio-reactions .reaction-privacy {text-align:center;font:400 .72rem/1.5 'DM Sans',sans-serif;color:#655d6c;margin:13px auto 0;max-width:420px;}
+.portfolio-reaction-particle {position:fixed;z-index:2147483000;pointer-events:none;user-select:none;line-height:1;transform:translate(-50%,-50%);}
+@media(max-width:480px) {
+  #portfolio-reactions .reaction-options {gap:3px;margin-top:32px;}
+  #portfolio-reactions .reaction-button {width:44px;height:48px;font-size:1.65rem;}
+  #portfolio-reactions .reaction-status {width:min(94%,300px);min-height:115px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #portfolio-reactions .reaction-button,#portfolio-reactions .reaction-button span,#portfolio-reactions .reaction-status {animation:none!important;transition:none!important;}
+  .portfolio-reaction-particle {display:none!important;}
+}
