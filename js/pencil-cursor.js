@@ -1,4 +1,4 @@
-/* v100: temporary freehand sketching, plus v99 cursor effects. */
+/* v101: scroll-compensated fluid spline trail, temporary sketches and sparkles. */
 (() => {
   'use strict';
   if (document.getElementById('portfolio-pencil-effects')) return;
@@ -28,10 +28,10 @@
     pending = null; schedule();
   }
 
-  const TRAIL_LIFE = 440;
+  const TRAIL_LIFE = 620;
   const SPARKLE_LIFE = 540;
-  const LIMIT = 96;
-  const MAX_TRAILS = 48;
+  const LIMIT = 240;
+  const MAX_TRAILS = 180;
   const TRAIL_COLOR = '79,174,98';
 
   function safe(x, y) {
@@ -68,7 +68,8 @@
 
   function sync() {
     clearEffects();
-    pointer = null;
+    pointer = null; pressed=false;
+    lastScrollX=window.scrollX; lastScrollY=window.scrollY;
     if (!media.matches) {
       canvas?.remove();
       canvas = null;
@@ -120,22 +121,20 @@
     trails = trails.filter(t => now - t.t < TRAIL_LIFE);
     sparkles = sparkles.filter(s => now - s.t < SPARKLE_LIFE);
 
-    // Trails
-    for (const t of trails) {
-      const age = Math.max(0, (now - t.t) / TRAIL_LIFE);
-      const alpha = Math.max(0, (1 - age)) * 0.72;
-      if (!alpha) continue;
-      // extra safety
-      const midx = (t.sx + t.ex) / 2;
-      const midy = (t.sy + t.ey) / 2;
-      if (!safe(t.sx, t.sy) || !safe(t.ex, t.ey) || !safe(midx, midy)) continue;
-      ctx.strokeStyle = `rgba(${TRAIL_COLOR}, ${alpha})`;
-      ctx.lineWidth = 2.6 - age * 0.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(t.sx, t.sy);
-      ctx.quadraticCurveTo(t.cx, t.cy, t.ex, t.ey);
+    // Catmull-Rom interpolation through measured pointer positions.
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 1; i < trails.length; i++) {
+      const a = trails[i-1], b = trails[i];
+      if (b.breakBefore) continue;
+      const prev = i > 1 && !a.breakBefore ? trails[i-2] : a;
+      const next = i+1 < trails.length && !trails[i+1].breakBefore ? trails[i+1] : b;
+      const age = Math.max(0, Math.min(1, (now-b.t)/TRAIL_LIFE));
+      const strength = Math.pow(1-age, 1.15);
+      const width = .6 + 1.8*strength;
+      const color = `rgba(${Math.round(79-34*strength)},${Math.round(174-42*strength)},${Math.round(98-29*strength)},${.85*strength})`;
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(a.x,a.y);
+      ctx.bezierCurveTo(a.x+(b.x-prev.x)/6,a.y+(b.y-prev.y)/6,b.x-(next.x-a.x)/6,b.y-(next.y-a.y)/6,b.x,b.y);
       ctx.stroke();
     }
 
@@ -185,52 +184,44 @@
     schedule();
   }
 
-  function addScrollTrail(dx, dy) {
-    if (!ctx || !pointer || pressed || !safe(pointer.x, pointer.y) || document.querySelector('.is-dragging')) {
-      clearEffects();
-      return;
+  // A visual overlay only: never intercept pointer or scrolling events.
+  const trailExcluded = 'input,textarea,select,[contenteditable],[role="textbox"],iframe,.is-dragging,.personal-move-handle';
+  function trailAllowed(x,y) {
+    const el = document.elementFromPoint(x,y);
+    return !!el && !el.closest(trailExcluded) && !document.querySelector('.is-dragging');
+  }
+  function trimTrail() {
+    let distance=0, cut=0;
+    for(let i=trails.length-1;i>0;i--) {
+      if(trails[i].breakBefore) break;
+      distance += Math.hypot(trails[i].x-trails[i-1].x,trails[i].y-trails[i-1].y);
+      if(distance>LIMIT){cut=i;break;}
     }
-
-    const dist = Math.hypot(dx, dy);
-    if (!dist) return;
-
-    const ux = dx / dist;
-    const uy = dy / dist;
-    const nx = -uy;
-    const ny = ux;
-    const length = Math.min(dist * 1.35, LIMIT);
-    const now = performance.now();
-    const chunk = 9;
-    const curveBase = Math.min(16, Math.max(7, dist * 0.32));
-
-    // Keep older strokes positioned with the viewport and close to pointer.
-    trails = trails
-      .map(t => ({ ...t, sx: t.sx - dx, sy: t.sy - dy, cx: t.cx - dx, cy: t.cy - dy, ex: t.ex - dx, ey: t.ey - dy }))
-      .filter(t => Math.hypot(t.sx - pointer.x, t.sy - pointer.y) <= LIMIT + 12 && Math.hypot(t.ex - pointer.x, t.ey - pointer.y) <= LIMIT + 12);
-
-    let directionFlip = Math.random() > 0.5 ? 1 : -1;
-    for (let k = 0; k < length; k += chunk) {
-      const startDist = k;
-      const endDist = Math.min(k + chunk, length);
-      const sx = pointer.x - ux * startDist;
-      const sy = pointer.y - uy * startDist;
-      const ex = pointer.x - ux * endDist;
-      const ey = pointer.y - uy * endDist;
-      const mid = (startDist + endDist) / 2;
-      const wave = Math.sin((mid / Math.max(length, 1)) * Math.PI) * curveBase * directionFlip;
-      const jitter = (Math.random() - 0.5) * 4;
-      const cx = (sx + ex) / 2 + nx * (wave + jitter);
-      const cy = (sy + ey) / 2 + ny * (wave + jitter);
-      trails.push({ sx, sy, cx, cy, ex, ey, t: now + (k * 4) });
-      directionFlip *= -1;
-    }
-
-    trails = trails.slice(-MAX_TRAILS);
-    schedule();
+    if(cut) trails=trails.slice(cut);
+    trails=trails.slice(-MAX_TRAILS);
+  }
+  function addPoint(x,y) {
+    if(!ctx || pressed || !trailAllowed(x,y)) { trails=[]; schedule(); return; }
+    const now=performance.now(), last=trails[trails.length-1];
+    if(last && Math.hypot(x-last.x,y-last.y)<1) return;
+    const gap=last ? Math.hypot(x-last.x,y-last.y) : 0;
+    trails.push({x,y,t:now,breakBefore:!last || now-last.t>TRAIL_LIFE || gap>LIMIT});
+    trimTrail(); schedule();
+  }
+  function addScrollTrail(dx,dy) {
+    if(!ctx || !pointer || pressed || !trailAllowed(pointer.x,pointer.y)) {trails=[];schedule();return;}
+    if(!dx&&!dy)return;
+    if(Math.hypot(dx,dy)>LIMIT){trails=[];addPoint(pointer.x,pointer.y);return;}
+    // Old samples move with the paper, while the tip stays at the actual cursor.
+    const now=performance.now();
+    if(!trails.length || now-trails[trails.length-1].t>TRAIL_LIFE) trails=[{...pointer,t:now,breakBefore:true}];
+    else if(Math.hypot(trails[trails.length-1].x-pointer.x,trails[trails.length-1].y-pointer.y)>1) trails.push({...pointer,t:now});
+    trails=trails.map(p=>({...p,x:p.x-dx,y:p.y-dy}));
+    addPoint(pointer.x,pointer.y);
   }
 
   window.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || !media.matches) return;
+    if (e.pointerType !== 'mouse' || !media.matches || !ctx) return;
     pointer = { x:e.clientX, y:e.clientY };
     if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
     if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
@@ -238,6 +229,11 @@
       active={id:pending.id,points:[{x:pending.x,y:pending.y}],released:null};
       drawings.push(active); if(drawings.length>24) drawings.shift(); pending=null;
       trails=[];
+    }
+    if(!pressed) {
+      const samples = e.getCoalescedEvents?.() || [];
+      for(const sample of samples) addPoint(sample.clientX,sample.clientY);
+      addPoint(pointer.x,pointer.y);
     }
     if(active && active.id===e.pointerId){
       const p=active.points, last=p[p.length-1];
@@ -250,7 +246,7 @@
     if(canStart(e)&&!e.defaultPrevented) pending={id:e.pointerId,x:e.clientX,y:e.clientY};
     schedule();
   }, {passive:true});
-  window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;}}, {passive:true});
+  window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;trails=[];}}, {passive:true});
   window.addEventListener('pointercancel', e=>{finish(e,true);pressed=false;pointer=null;}, {passive:true});
 
   window.addEventListener('scroll', () => {
@@ -263,7 +259,22 @@
     schedule();
   }, { passive: true });
 
-  document.addEventListener('scroll', e=>{if(e.target!==document){resetDrawing();schedule();}}, {capture:true,passive:true});
+  const scrollPositions = new WeakMap();
+  function rememberScrollAncestors(el) {
+    for(let node=el;node instanceof Element;node=node.parentElement) {
+      if(node.scrollHeight>node.clientHeight || node.scrollWidth>node.clientWidth) scrollPositions.set(node,{x:node.scrollLeft,y:node.scrollTop});
+    }
+  }
+  window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse' && media.matches) rememberScrollAncestors(e.target);},{passive:true});
+  document.addEventListener('scroll', e=>{
+    const el=e.target;
+    if(!(el instanceof Element) || el===document.scrollingElement)return;
+    const old=scrollPositions.get(el), current={x:el.scrollLeft,y:el.scrollTop};
+    scrollPositions.set(el,current);
+    resetDrawing();
+    if(old && pointer && el.contains(document.elementFromPoint(pointer.x,pointer.y))) addScrollTrail(current.x-old.x,current.y-old.y);
+    schedule();
+  }, {capture:true,passive:true});
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; pressed = false; clearEffects(); });
   window.addEventListener('blur', () => { pointer = null; pressed = false; clearEffects(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; pressed = false; clearEffects(); } });
