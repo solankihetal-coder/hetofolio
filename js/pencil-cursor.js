@@ -1,10 +1,11 @@
-/* v101: scroll-compensated fluid spline trail, temporary sketches and sparkles. */
+/* v103: scroll-compensated fluid spline trail, temporary sketches and sparkles. */
 (() => {
   'use strict';
-  if (document.getElementById('portfolio-pencil-effects')) return;
+  if (!document.body.matches('.home-paper,.play-page') || document.getElementById('portfolio-pencil-effects')) return;
+  const protectedAreas = '.project-card,.play-card,.strip-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,.dock-nav,.dock-brand-header,#personal-layout,a[href],button,summary,[role="button"],[role="link"],[onclick],input,textarea,select,label,[contenteditable],[role="textbox"],iframe,video,[draggable="true"],[aria-disabled="true"],.personal-move-handle';
 
   const media = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference)');
-  const blocked = '.project-card,a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
+  const blocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
 
   let canvas, ctx, raf = 0;
   let trails = [];
@@ -15,7 +16,7 @@
   let pressed = false;
   let pending = null, active = null, drawings = [];
   const HOLD = 3000, FADE = 800, THRESHOLD = 6;
-  const drawBlocked = '.project-card,a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
+  const drawBlocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
   function canStart(e) {
     return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
   }
@@ -121,9 +122,10 @@
     trails = trails.filter(t => now - t.t < TRAIL_LIFE);
     sparkles = sparkles.filter(s => now - s.t < SPARKLE_LIFE);
 
-    // Keep every decorative effect off project cards, including existing strokes.
+    // Clip decorative effects out of cards, controls and other protected areas.
     ctx.save();
-    for (const card of document.querySelectorAll('.project-card')) {
+    for (const card of document.querySelectorAll(protectedAreas)) {
+      if (card.parentElement?.closest(protectedAreas)) continue;
       const r = card.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
       const left = Math.max(0, r.left), top = Math.max(0, r.top);
@@ -199,7 +201,7 @@
   }
 
   // A visual overlay only: never intercept pointer or scrolling events.
-  const trailExcluded = '.project-card,input,textarea,select,[contenteditable],[role="textbox"],iframe,.is-dragging,.personal-move-handle';
+  const trailExcluded = protectedAreas + ',.is-dragging';
   function trailAllowed(x,y) {
     const el = document.elementFromPoint(x,y);
     return !!el && !el.closest(trailExcluded) && !document.querySelector('.is-dragging');

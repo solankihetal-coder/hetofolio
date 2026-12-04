@@ -1,22 +1,20 @@
-/* v98: load after all existing styles. Native SVG cursors retain precise hotspots. */
+/* v103: pencil only on homepage and Playground landing page backgrounds.
+   Load after the existing page styles. No card hover transforms are changed. */
 #portfolio-pencil-effects { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none !important; z-index: 9998; }
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
-  body { --portfolio-cursor: url('../assets/icons/pencil.svg') 2 26; cursor: var(--portfolio-cursor), auto; }
-  body :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"]), .hero-frame > img) { cursor: url('../assets/icons/pencil-hover.svg') 2 26, pointer; }
-  body :is(#personal-layout.is-interactive:not(.is-unfolding) > figure, .personal-move-handle):not(:disabled) { cursor: url('../assets/icons/pencil.svg') 2 26, grab; }
-  body :is(#personal-layout .is-dragging, #personal-layout .is-dragging *, #personal-layout .personal-move-handle:active) { cursor: url('../assets/icons/pencil-drag.svg') 2 26, grabbing; }
-  body :is(input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"], [role="textbox"]) { cursor: text; }
-  body :is(button:disabled, input:disabled, [aria-disabled="true"]) { cursor: not-allowed; }
+  body:is(.home-paper,.play-page) { --portfolio-cursor: url('../assets/icons/pencil.svg') 2 26; cursor: var(--portfolio-cursor), auto; }
+  body:is(.home-paper,.play-page) :is(.project-card,.play-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,iframe,video) { cursor: auto; }
+  body:is(.home-paper,.play-page) :is(.project-card,.play-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav) * { cursor: inherit; }
+  body:is(.home-paper,.play-page) :is(a[href],button,summary,[role="button"],[role="link"],[onclick],.strip-card,.hero-frame > img,select,input:is([type="button"],[type="submit"],[type="checkbox"],[type="radio"],[type="range"],[type="reset"])) { cursor: pointer !important; }
+  body:is(.home-paper,.play-page) :is(a[href],button,summary,[role="button"],[role="link"],[onclick],.strip-card) * { cursor: inherit !important; }
+  body.home-paper :is(#personal-layout.is-interactive:not(.is-unfolding) > figure,.personal-move-handle) { cursor: grab !important; }
+  body.home-paper :is(#personal-layout .is-dragging,#personal-layout .is-dragging *,#personal-layout .personal-move-handle:active) { cursor: grabbing !important; }
+  body:is(.home-paper,.play-page) :is(input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="reset"]),textarea,[contenteditable="true"],[role="textbox"]) { cursor: text !important; }
+  body:is(.home-paper,.play-page) :is(button:disabled,input:disabled,select:disabled,[aria-disabled="true"],.project-card-disabled) { cursor: not-allowed !important; }
+  body:is(.home-paper,.play-page) :is(button:disabled,[aria-disabled="true"],.project-card-disabled) * { cursor: inherit !important; }
 }
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  body { --portfolio-cursor: auto; cursor: auto; }
-  body :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"]), .hero-frame > img) { cursor: pointer; }
+  body:is(.home-paper,.play-page) { --portfolio-cursor: auto; cursor: auto; }
+  body:is(.home-paper,.play-page) :is(a[href],button:enabled,summary,[role="button"]:not([aria-disabled="true"]),.hero-frame > img) { cursor: pointer; }
   #portfolio-pencil-effects { display: none; }
 }
-
-/* v102: restore familiar navigation cursors within Work project cards. */
-.project-card, .project-card * { cursor: auto !important; }
-.project-card :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"])),
-.project-card :is(a[href], button:enabled, summary, [role="button"]:not([aria-disabled="true"])) * { cursor: pointer !important; }
-.project-card :is(button:disabled, [aria-disabled="true"]),
-.project-card :is(button:disabled, [aria-disabled="true"]) * { cursor: not-allowed !important; }
