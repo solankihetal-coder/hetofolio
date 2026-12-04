@@ -68,6 +68,59 @@
   if (!configured) { privacy.textContent = 'Preview mode — reactions are saved on this device only.'; }
   showMessage();
   paint();
+  // Optional note: same browser ID, independent of emoji selection.
+  const form = root.querySelector('#portfolio-note-form');
+  if (form) {
+    const input = form.querySelector('#portfolio-note');
+    const send = form.querySelector('button[type=submit]');
+    const count = form.querySelector('#note-count');
+    const noteStatus = form.querySelector('.reaction-note-status');
+    let noteBusy = false;
+    function updateNote() {
+      count.textContent = `${input.value.length}/150`;
+      send.disabled = noteBusy || !configured || !input.value.trim() || input.value.length > 150;
+    }
+    function noteMessage(text, error = false) {
+      noteStatus.textContent = text;
+      noteStatus.dataset.error = String(error);
+    }
+    // Persist the ID even when a visitor sends a note without reacting.
+    save();
+    form.hidden = false;
+    updateNote();
+    if (!configured) noteMessage('Written feedback is unavailable in preview mode.', true);
+    input.addEventListener('input', () => { if (!noteBusy) noteMessage(''); updateNote(); });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (noteBusy || !configured || !message || message.length > 150) return;
+      noteBusy = true; input.readOnly = true; updateNote();
+      noteMessage('Sending your little note…');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const response = await fetch(PROJECT_URL.replace(/\/$/, '') + '/rest/v1/rpc/submit_portfolio_feedback', {
+          method: 'POST', headers: {apikey: PUBLIC_KEY, 'Content-Type': 'application/json'},
+          body: JSON.stringify({p_visitor: state.id, p_message: message}), signal: controller.signal
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          if (error.code === 'P0001' && error.message === 'Please wait before sending another note') {
+            noteMessage('One little note at a time! Try again in a minute.', true);
+            return;
+          }
+          throw new Error('Feedback request failed');
+        }
+        input.value = '';
+        noteMessage('A little note, a lot of appreciation. ♡');
+      } catch (_) {
+        noteMessage('Oops. Your words got lost in the pixels. Try again?', true);
+      } finally {
+        clearTimeout(timer); noteBusy = false; input.readOnly = false; updateNote();
+      }
+    });
+  }
+
   buttons.forEach(button => button.addEventListener('click', async () => {
     if (busy) return;
     if (button.dataset.reaction === selected) { burst(button); return; }

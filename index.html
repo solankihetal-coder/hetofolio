@@ -973,9 +973,20 @@
             <button type="button" class="reaction-button" data-reaction="sparkles" aria-label="Love the details" aria-pressed="false"><span aria-hidden="true">✨</span></button>
           </div>
           <p class="reaction-status" role="status" aria-live="polite">Drop a reaction. No essays required.</p>
-          <a class="reaction-feedback" href="mailto:hetaljsolanki01@gmail.com?subject=Portfolio%20feedback">Got more to say? Leave feedback ↗</a>
-          <p class="reaction-privacy">No login required. A random browser ID lets you change your reaction.</p>
-          <noscript><p>Enable JavaScript to react, or use the feedback email link.</p></noscript>
+          <form class="reaction-note-form" id="portfolio-note-form" hidden>
+            <h3>Got more to say?</h3>
+            <label for="portfolio-note">Leave me a little note.</label>
+            <div class="reaction-note-row">
+              <input id="portfolio-note" name="message" type="text" maxlength="150" required placeholder="Compliments, critiques, hot takes..." aria-describedby="note-optional note-count" autocomplete="off">
+              <button type="submit" class="reaction-note-send" aria-label="Send feedback" disabled><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+            </div>
+            <div class="reaction-note-meta"><span id="note-optional">Completely optional</span><span id="note-count">0/150</span></div>
+            <p class="reaction-note-status" role="status" aria-live="polite"></p>
+          </form>
+          <div class="reaction-privacy-wrap"><p class="reaction-privacy">No login. No names. Just your thoughts.</p>
+            <details class="reaction-privacy-details"><summary aria-label="Privacy information">ⓘ</summary><p>A random identifier stored in your browser lets you change your reaction and helps limit repeat notes. Feedback is stored privately in Supabase and is not publicly displayed. Please avoid including personal information.</p></details>
+          </div>
+          <noscript><p>Enable JavaScript to send reactions or notes.</p></noscript>
         </div>
       </div>
     </section>
