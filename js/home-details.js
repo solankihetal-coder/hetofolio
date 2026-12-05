@@ -45,14 +45,12 @@ portraitFrame.querySelector("img").addEventListener("click", togglePortraitCapti
   const close = dialog.querySelector('.strip-preview-close');
   const items = (window.GALLERY_ITEMS ?? []).filter(item => !['social-01','social-02'].includes(item.id));
   const descriptions = {'branding-01':'Trading brand identity','branding-02':'Music & media identity','branding-03':'Film & media identity','branding-04':'Brand identity','branding-05':'Identity for a trading company','social-03':'Website campaign','graphics-01':'Jewellery campaign','graphics-02':'Jewellery campaign','graphics-03':'Collection campaign','graphics-04':'Jewellery banner','print-01':'Business card design'};
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width: 820px)');
   let opener = null;
   function show(item, src, card) {
     opener = card;
     image.src = src; image.alt = item.alt || item.title;
     title.textContent = item.title; caption.textContent = descriptions[item.id] || item.caption || '';
-    const link = item.caseStudyUrl || item.caseStudy || item.case_study_url || item.caseStudyLink;
+    const link = item.projectUrl || item.caseStudyUrl || item.caseStudy || item.case_study_url || item.caseStudyLink;
     caseLink.hidden = true; caseLink.removeAttribute('href');
     if (typeof link === 'string') { try { const url = new URL(link, document.baseURI); if (['http:','https:'].includes(url.protocol)) {caseLink.href = url.href; caseLink.hidden = false;} } catch {} }
     dialog.showModal(); close.focus({preventScroll:true});
@@ -60,35 +58,22 @@ portraitFrame.querySelector("img").addEventListener("click", togglePortraitCapti
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
   dialog.addEventListener('close', () => { opener?.focus({preventScroll:true}); opener = null; });
-  for (const track of [visual,brand]) {
-    const collection = items.filter(item => (item.category === 'branding') === (track === brand));
-    for (const item of collection) {
-      const card = document.createElement('button'); card.type = 'button'; card.className = 'strip-card'; card.dataset.category = item.category;
-      card.setAttribute('aria-haspopup','dialog'); card.setAttribute('aria-label',`Preview ${item.title}`);
-      const img = document.createElement('img'); img.src = new URL(item.image, new URL('pages/gallery.html',document.baseURI)).href; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
-      const detail = document.createElement('span'); detail.className = 'strip-detail';
-      const strong = document.createElement('strong'); strong.textContent = item.title;
-      const small = document.createElement('small'); small.textContent = descriptions[item.id] || item.caption || '';
-      detail.append(strong,small); card.append(img,detail); track.append(card);
-      card.addEventListener('click', () => show(item,img.src,card));
-    }
-    let manual = false, visible = false, previous = null, position = track.scrollLeft;
-    const pause = () => {manual = true;};
-    track.addEventListener('pointerdown',pause,{passive:true});
-    track.addEventListener('wheel',e => {if(e.deltaX || e.shiftKey) pause();},{passive:true});
-    track.addEventListener('keydown',e => {if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) pause();});
-    for (const button of document.querySelectorAll(`[data-strip-scroll][aria-controls="${track.id}"]`)) {
-      button.addEventListener('click', () => {pause(); track.scrollBy({left:Number(button.dataset.stripScroll)*Math.max(180,track.clientWidth*.65),behavior:motion.matches?'instant':'smooth'});});
-    }
-    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {visible = entry.isIntersecting;}).observe(track);
-    function advance(now) {
-      const max = track.scrollWidth-track.clientWidth;
-      const moving = visible && !manual && !motion.matches && !mobile.matches && !dialog.open && !track.matches(':hover,:focus-within') && max > 1;
-      if(moving && previous !== null) {if(Math.abs(track.scrollLeft-position)>1) position=track.scrollLeft; position += Math.min(now-previous,50)*.035; if(position>=max) position=0; track.scrollLeft=position;} else position=track.scrollLeft;
-      previous=moving?now:null; requestAnimationFrame(advance);
-    }
-    requestAnimationFrame(advance);
+  // Static editorial columns: wide artwork stays uncropped, square and print pieces sit alongside it.
+  const wide = document.createElement('div'); wide.className = 'editorial-column editorial-column--wide';
+  const mixed = document.createElement('div'); mixed.className = 'editorial-column editorial-column--mixed';
+  visual.append(wide, mixed);
+  for (const item of items) {
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'strip-card'; card.dataset.category = item.category;
+    card.setAttribute('aria-haspopup','dialog'); card.setAttribute('aria-label',`Preview ${item.title}`);
+    const img = document.createElement('img'); img.src = new URL(item.image, new URL('pages/gallery.html',document.baseURI)).href; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    const detail = document.createElement('span'); detail.className = 'strip-detail';
+    const strong = document.createElement('strong'); strong.textContent = item.title;
+    detail.append(strong); card.append(img,detail);
+    const destination = item.category === 'branding' ? brand : item.category === 'graphics' ? wide : mixed;
+    destination.append(card);
+    card.addEventListener('click', () => show(item,img.src,card));
   }
+
 })();
 
 const copyEmail = document.getElementById("copy-email");
