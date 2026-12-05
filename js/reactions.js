@@ -151,6 +151,7 @@
     function tick() {
       const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
       cooldown.hidden = !remaining;
+      root.dispatchEvent(new CustomEvent("feedback:cooldown", { detail: { remaining } }));
       if (remaining) {
         countdown.textContent = `More thoughts? Give me ${remaining} second${remaining === 1 ? '' : 's'}. ♡`;
         bar.value = cooldownSeconds - remaining;
@@ -211,6 +212,7 @@
         followUp.hidden = false;
         noteMessage(contactValue ? 'Note received. Thanks for sharing your details! ♡' : 'A little note, a lot of appreciation. ♡');
         startCooldown();
+        root.dispatchEvent(new CustomEvent("feedback:saved"));
       } catch (_) {
         noteMessage('Oops. Your words got lost in the pixels. Try again?', true);
       } finally {

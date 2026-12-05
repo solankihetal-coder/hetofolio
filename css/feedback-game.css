@@ -1,0 +1,37 @@
+/* v108: text-only stamp, optional notebook game. */
+body.home-paper #home .hero-copy > p.eyebrow > .status-dot[hidden] { display:none !important; }
+#portfolio-reactions .feedback-game-invite[hidden] { display:none !important; }
+#portfolio-reactions .feedback-game-invite { margin:14px 0 0; padding:12px 14px; background:#eee7f5; color:#30283a; display:flex; align-items:center; gap:12px; text-align:left; }
+.feedback-game-invite > svg { width:44px; height:44px; flex:none; }
+.feedback-game-invite strong { display:block; font:600 1.45rem/1.1 Caveat,cursive; color:#327342; }
+.feedback-game-invite small { display:block; font:400 .78rem/1.5 'DM Sans',sans-serif; margin:4px 0; }
+.feedback-game-invite button { background:none; border:0; color:#327342; padding:5px 0; text-decoration:underline; font:600 .82rem 'DM Sans',sans-serif; }
+#feedback-game-dialog { position:fixed; inset:0; margin:auto; padding:18px 10px 10px; width:min(390px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:0; background:transparent; color:#30283a; }
+#feedback-game-dialog::backdrop { background:#17171766; }
+#feedback-game-dialog .fg-paper { position:relative; padding:22px 18px 18px; text-align:center; background:#eee7f5; box-shadow:3px 5px 10px #0002; font:400 .83rem/1.5 'DM Sans',sans-serif; }
+.fg-paper::before { content:''; position:absolute; width:75px;height:20px;top:-10px;left:calc(50% - 37px);background:#b8cea1b8;transform:rotate(-4deg);pointer-events:none; }
+#feedback-game-dialog h2 { font:700 2rem/1.15 Caveat,cursive; color:#327342; margin:0 20px 4px; }
+#feedback-game-dialog p { margin:8px 0; }
+#feedback-game-dialog button { font:600 .8rem 'DM Sans',sans-serif; color:#327342; background:transparent; border:1px solid #327342; border-radius:5px; padding:9px 12px; }
+#feedback-game-dialog button:focus-visible,.feedback-game-invite button:focus-visible { outline:2px dashed #327342; outline-offset:3px; }
+#feedback-game-dialog button:disabled { opacity:.55; }
+#feedback-game-dialog .fg-close { position:absolute; top:8px;right:8px; border:0; font-size:22px; padding:5px 9px; line-height:1; }
+#feedback-game-dialog .fg-choices,#feedback-game-dialog .fg-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+#feedback-game-dialog .fg-choices button { min-width:65px; font:600 1.5rem Caveat,cursive; border-style:dashed; }
+#feedback-game-dialog .fg-choices button[aria-pressed=true] { background:#dce7c9; border:2px solid #327342; border-radius:45% 48% 42% 47%; }
+#feedback-game-dialog .fg-board { position:relative; display:grid; grid-template-columns:repeat(3,1fr); width:min(180px,100%); aspect-ratio:1; margin:14px auto; }
+#feedback-game-dialog .fg-board > svg { position:absolute; inset:0;width:100%;height:100%;pointer-events:none; }
+#feedback-game-dialog .fg-strike { z-index:2; }
+#feedback-game-dialog .fg-cell { position:relative; z-index:1; min-width:0; min-height:0; padding:10px; border:0; border-radius:0; }
+#feedback-game-dialog .fg-cell:disabled { opacity:1; }
+#feedback-game-dialog .fg-cell svg { display:block;width:100%;height:100%;pointer-events:none; }
+#feedback-game-dialog .fg-cell:enabled:hover { background:#fff6; }
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) { body.home-paper #feedback-game-dialog button.fg-cell:enabled { cursor:url('../assets/icons/pencil.svg') 2 26,crosshair !important; } }
+#feedback-game-dialog #fg-result { font:600 1.5rem/1.15 Caveat,cursive; color:#327342; min-height:2.3em; display:grid; place-items:center; }
+#feedback-game-dialog .fg-scores { display:grid;grid-template-columns:repeat(3,1fr); border-block:1px dashed #bcb0c5;padding:8px 0; }
+#feedback-game-dialog .fg-scores b { display:block; font:600 1.7rem/1 Caveat,cursive;color:#327342; }
+#feedback-game-dialog #fg-time { color:#327342; font-size:.8rem; }
+#feedback-game-dialog .fg-celebrate { position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5; }
+#feedback-game-dialog .fg-celebrate span { position:absolute;top:-15px;animation:fg-fall 1.25s ease-out forwards; }
+@keyframes fg-fall { to { transform:translate(var(--drift),300px) rotate(180deg);opacity:0; } }
+@media(prefers-reduced-motion:reduce) { #feedback-game-dialog .fg-celebrate { display:none; } }
