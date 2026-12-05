@@ -93,7 +93,20 @@
 #portfolio-reactions .reaction-button span { display:block; filter: drop-shadow(0 3px 2px #332b2520); }
 #portfolio-reactions .reaction-button:nth-child(odd) span { rotate: -5deg; }
 #portfolio-reactions .reaction-button:nth-child(even) span { rotate: 5deg; }
-#portfolio-reactions .reaction-button[aria-pressed=true] { background:#e8f3e9; border-color:#39834a; }
+/* v105: ink loop replaces the geometric selected-state border. */
+#portfolio-reactions .reaction-button { position: relative; }
+#portfolio-reactions .reaction-button[aria-pressed=true] { background:transparent; border-color:transparent; }
+#portfolio-reactions .reaction-button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2072%22%3E%3Cpath%20d%3D%22M53%209%20C40%201%2023%204%2013%2014%20C3%2024%203%2042%2012%2055%20C21%2067%2040%2070%2054%2061%20C66%2053%2070%2036%2064%2023%20C61%2016%2056%2012%2049%209%22%20fill%3D%22none%22%20stroke%3D%22%23327342%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  #portfolio-reactions .reaction-button[aria-pressed=true] { border-color: Highlight; }
+  #portfolio-reactions .reaction-button[aria-pressed=true]::after { display:none; }
+}
 #portfolio-reactions .reaction-button[aria-pressed=true] span { rotate:0deg; }
 #portfolio-reactions .reaction-button:focus-visible, #portfolio-reactions a:focus-visible { outline:2px solid #28753c; outline-offset:4px; }
 @media (hover:hover) {

@@ -4,10 +4,7 @@
     <path d="M50 7 C51.559999999999995 11.55 52.8 12.74 57 14 C52.8 15.26 51.26 16.45 50 21 C48.74 16.45 47.2 15.26 43 14 C47.2 12.74 48.440000000000005 11.55 50 7 Z" stroke-width="2"/>
     <path d="M52 40.5 C53.190000000000005 44.075 54.2 45.01 57.5 46 C54.2 46.99 52.99 47.925 52 51.5 C51.01 47.925 49.8 46.99 46.5 46 C49.8 45.01 50.809999999999995 44.075 52 40.5 Z" stroke-width="2"/>
   </g>
-  <g class="reaction-details" stroke="#171717" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M24.5 39.5 L26 45.5"/>
-    <path d="M22.5 30 L25 26"/>
-  </g>
+  <g class="reaction-details" stroke="#171717" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></g>
   <g class="reaction-accents" stroke="#4FAE62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M8 18 L12 20.5"/>
     <path d="M12.5 10 L16 14.5"/>
