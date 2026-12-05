@@ -6,6 +6,23 @@
   const root = document.getElementById('portfolio-reactions');
   if (!root) return;
   const buttons = [...root.querySelectorAll('[data-reaction]')];
+  // Visual-only replacement: keep the original reaction identifiers and handlers.
+  const iconNames = { love: 'love', fire: 'fire', 'heart-eyes': 'wow',
+    clap: 'applause', 'mind-blown': 'curious', sparkles: 'spark' };
+  const iconBase = new URL('../assets/icons/reactions/', document.currentScript.src);
+  buttons.forEach(button => {
+    const name = iconNames[button.dataset.reaction];
+    const slot = button.querySelector('span');
+    if (!name || !slot) return;
+    const fallback = slot.textContent;
+    const image = document.createElement('img');
+    image.className = 'reaction-doodle';
+    image.alt = '';
+    image.draggable = false;
+    image.src = new URL(`reaction-${name}.svg`, iconBase).href;
+    image.addEventListener('error', () => { slot.textContent = fallback; }, {once:true});
+    slot.replaceChildren(image);
+  });
   const status = root.querySelector('.reaction-status');
   const privacy = root.querySelector('.reaction-privacy');
   const key = 'hetofolio-reaction-v1';
@@ -39,7 +56,9 @@
       const el = document.createElement('span');
       el.className = 'portfolio-reaction-particle';
       el.setAttribute('aria-hidden', 'true');
-      el.textContent = button.querySelector('span').textContent;
+      // Use the same artwork in the existing celebratory animation.
+      const icon = button.querySelector('span');
+      if (icon) el.replaceChildren(...Array.from(icon.childNodes, node => node.cloneNode(true)));
       el.style.left = `${x}px`; el.style.top = `${y}px`;
       el.style.fontSize = `${18 + Math.random() * 23}px`;
       document.body.append(el); particles.add(el);

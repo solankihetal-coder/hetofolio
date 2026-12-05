@@ -293,3 +293,13 @@
 #portfolio-reactions #note-contact:focus-visible,#portfolio-reactions #note-connect:focus-visible,#portfolio-reactions .reaction-connect-link:focus-visible {outline:2px solid #327342;outline-offset:3px;}
 #portfolio-reactions #note-contact-help {margin:7px 4px 0;color:#655d6c;font:400 .76rem/1.5 'DM Sans',sans-serif;}
 #portfolio-reactions .reaction-connect-link {display:inline-block;align-self:flex-start;margin:7px 5px;color:#327342;font:600 .85rem/1.5 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;}
+
+/* v104: SVG artwork only; retain existing button layout and animations. */
+#portfolio-reactions .reaction-button .reaction-doodle {
+  display: block; width: 1.25em; height: 1.25em; max-width: none;
+  object-fit: contain; pointer-events: none; user-select: none;
+}
+.portfolio-reaction-particle .reaction-doodle {
+  display: block; width: 1.25em; height: 1.25em; max-width: none;
+  object-fit: contain; pointer-events: none; user-select: none;
+}
