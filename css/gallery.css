@@ -722,9 +722,9 @@ body.lightbox-open {
 }
 
 /* v109: project-specific case study links, separate from artwork preview. */
-.gallery-case-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; color: #327342; font-family: "DM Sans", sans-serif; font-size: .86rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.gallery-case-link:hover { color: var(--text); }
-.gallery-case-link:focus-visible { outline: 2px solid #327342; outline-offset: 3px; border-radius: 3px; }
+.gallery-case-link.btn { min-height: 44px; max-width: 100%; padding-inline: 12px; gap: 7px; margin-top: 6px; font-family: "DM Sans", sans-serif; font-size: .8rem; white-space: normal; text-align: center; text-decoration: none; }
+.gallery-case-link.btn i { flex: none; font-size: .72em; }
+.gallery-case-link.btn:hover { text-decoration: none; }
 
 /* v110 — keep native masonry; reveal project actions on hover/focus. */
 .gallery-grid-page { --gallery-gap: clamp(12px, 2vw, 24px); }
@@ -735,8 +735,6 @@ body.lightbox-open {
 .gallery-item-info > span:not(.gallery-expand-icon) { font-size: .65rem; }
 .gallery-item-info h2 { font-size: .95rem; margin: 4px 0 0; max-width: calc(100% - 24px); }
 .gallery-expand-icon { position: absolute; right: 4px; top: 12px; font-size: 1rem !important; letter-spacing: 0 !important; }
-.gallery-case-link { text-decoration: none; }
-.gallery-case-link:hover { text-decoration: underline; }
 .gallery-item-button:hover, .gallery-item-button:focus-visible { translate: none !important; }
 .gallery-item-button:focus-visible, .gallery-case-link:focus-visible { outline: 2px solid #327342; outline-offset: 3px; }
 /* Leave shallow banners legible; overlay only on tall/square artwork. */
@@ -750,16 +748,19 @@ body.lightbox-open {
   .gallery-item--branding .gallery-expand-icon, .gallery-item--social .gallery-expand-icon { top: 12px; right: 12px; }
   .gallery-item--branding:hover .gallery-item-info, .gallery-item--branding:focus-within .gallery-item-info,
   .gallery-item--social:hover .gallery-item-info, .gallery-item--social:focus-within .gallery-item-info { opacity: 1; }
-  .gallery-item--branding.has-case-study .gallery-item-info { padding-bottom: 57px; }
+  .gallery-item--branding.has-case-study .gallery-item-info { padding-bottom: 66px; }
   .gallery-item--branding.has-case-study > .gallery-case-link {
-    position: absolute; bottom: 8px; left: 10px; padding: 0 12px; min-height: 40px; border-radius: 999px;
-    background: #fff; color: #171717; opacity: 0; transition: opacity .16s ease; font-size: .75rem;
+    position: absolute; bottom: 8px; left: 10px; padding: 0 12px; min-height: 44px; border-radius: 999px; margin-top: 0;
+    background: var(--light); color: var(--dark); opacity: 0; font-size: .75rem;
+    max-width: calc(100% - 20px);
+    transition: opacity .16s ease, transform .4s var(--ease-spring), color .3s ease, border-color .3s ease, box-shadow .35s ease;
   }
+  .gallery-item--branding.has-case-study > .gallery-case-link.btn:hover { color: #fff; }
   .gallery-item--branding.has-case-study:hover > .gallery-case-link,
   .gallery-item--branding.has-case-study:focus-within > .gallery-case-link { opacity: 1; }
 }
 .gallery-preview-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-.gallery-preview-actions .gallery-case-link { padding: 0 14px; background: #e0ecd8; border-radius: 999px; color: #294f32; }
+.gallery-preview-actions .gallery-case-link.btn { padding: 0 14px; margin-top: 0; }
 .gallery-preview-actions [hidden], .gallery-lightbox-nav[hidden] { display: none; }
 .gallery-lightbox-image-wrap { touch-action: pan-y pinch-zoom; }
 .gallery-lightbox-page .gallery-lightbox-dialog { max-height: 92dvh; }
@@ -769,10 +770,16 @@ body.lightbox-open {
 @media (max-width: 480px) {
   .gallery-grid-page { column-count: 2; }
   .gallery-item-info h2 { font-size: .84rem; }
-  .gallery-case-link { font-size: .76rem; }
+  .gallery-case-link.btn { font-size: .76rem; padding-inline: 10px; gap: 5px; }
   .gallery-expand-icon { display: none !important; }
   .gallery-item-info h2 { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery-item-info, .gallery-case-link, .gallery-lightbox-page { transition: none !important; }
+}
+
+/* v110.1 — respect reduced-motion preferences for the shared primary CTA. */
+@media (prefers-reduced-motion: reduce) {
+  .gallery-case-link.btn, .gallery-case-link.btn::before, .gallery-case-link.btn i { transition: none !important; }
+  .gallery-case-link.btn:is(:hover, :active), .gallery-case-link.btn:hover i { transform: none; }
 }

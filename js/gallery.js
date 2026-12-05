@@ -120,11 +120,15 @@ const Gallery = {
       const projectUrl = this.caseStudyUrl(item);
       if (projectUrl) {
         const link = document.createElement("a");
-        link.className = "gallery-case-link";
+        link.className = "gallery-case-link btn btn-dark btn-small";
         link.href = projectUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "View case study ↗";
+        link.append(document.createTextNode("View case study "));
+        const icon = document.createElement("i");
+        icon.className = "fa-solid fa-arrow-up-right-from-square";
+        icon.setAttribute("aria-hidden", "true");
+        link.appendChild(icon);
         link.setAttribute("aria-label", `View case study for ${item.title} (opens in a new tab)`);
         card.classList.add("has-case-study");
         card.appendChild(link);
