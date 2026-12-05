@@ -32,35 +32,30 @@ function togglePortraitCaption() {
 portraitCaption.addEventListener("click", togglePortraitCaption);
 portraitFrame.querySelector("img").addEventListener("click", togglePortraitCaption);
 
-// Visuals: independently populate both collections and restore image previews.
+// Curated homepage showcase: four featured artworks, image previews only.
 (() => {
   const visual = document.getElementById('visual-strip-track');
-  const brand = document.getElementById('brand-strip-track');
   const dialog = document.getElementById('strip-preview');
-  if (!visual || !brand || !dialog) return;
+  if (!visual || !dialog) return;
   const image = document.getElementById('strip-preview-image');
   const title = document.getElementById('strip-preview-title');
   const caption = document.getElementById('strip-preview-caption');
-  const caseLink = document.getElementById('strip-preview-case-link');
   const close = dialog.querySelector('.strip-preview-close');
-  const items = (window.GALLERY_ITEMS ?? []).filter(item => !['social-01','social-02'].includes(item.id));
-  const descriptions = {'branding-01':'Trading brand identity','branding-02':'Music & media identity','branding-03':'Film & media identity','branding-04':'Brand identity','branding-05':'Identity for a trading company','social-03':'Website campaign','graphics-01':'Jewellery campaign','graphics-02':'Jewellery campaign','graphics-03':'Collection campaign','graphics-04':'Jewellery banner','print-01':'Business card design'};
+  const featuredIds = ['graphics-01', 'graphics-02', 'branding-04', 'branding-02'];
+  const items = featuredIds.map(id => (window.GALLERY_ITEMS ?? []).find(item => item.id === id)).filter(Boolean);
   let opener = null;
   function show(item, src, card) {
     opener = card;
     image.src = src; image.alt = item.alt || item.title;
-    title.textContent = item.title; caption.textContent = descriptions[item.id] || item.caption || '';
-    const link = item.projectUrl || item.caseStudyUrl || item.caseStudy || item.case_study_url || item.caseStudyLink;
-    caseLink.hidden = true; caseLink.removeAttribute('href');
-    if (typeof link === 'string') { try { const url = new URL(link, document.baseURI); if (['http:','https:'].includes(url.protocol)) {caseLink.href = url.href; caseLink.hidden = false;} } catch {} }
+    title.textContent = item.title; caption.textContent = item.caption || '';
     dialog.showModal(); close.focus({preventScroll:true});
   }
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } });
   dialog.addEventListener('close', () => { opener?.focus({preventScroll:true}); opener = null; });
-  // Static editorial columns: wide artwork stays uncropped, square and print pieces sit alongside it.
+  // Two wide banners alongside two square brand artworks.
   const wide = document.createElement('div'); wide.className = 'editorial-column editorial-column--wide';
-  const mixed = document.createElement('div'); mixed.className = 'editorial-column editorial-column--mixed';
+  const mixed = document.createElement('div'); mixed.className = 'editorial-column editorial-column--brands';
   visual.append(wide, mixed);
   for (const item of items) {
     const card = document.createElement('button'); card.type = 'button'; card.className = 'strip-card'; card.dataset.category = item.category;
@@ -69,7 +64,7 @@ portraitFrame.querySelector("img").addEventListener("click", togglePortraitCapti
     const detail = document.createElement('span'); detail.className = 'strip-detail';
     const strong = document.createElement('strong'); strong.textContent = item.title;
     detail.append(strong); card.append(img,detail);
-    const destination = item.category === 'branding' ? brand : item.category === 'graphics' ? wide : mixed;
+    const destination = item.category === 'branding' ? mixed : wide;
     destination.append(card);
     card.addEventListener('click', () => show(item,img.src,card));
   }

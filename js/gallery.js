@@ -20,10 +20,10 @@ const Gallery = {
     this.cache();
     if (!this.elements.grid) return;
 
-    // These pieces are featured on the homepage only.
-    const homepageOnlyIds = new Set(["social-01", "social-02"]);
+    // Preserve the previously excluded social pieces.
+    const excludedIds = new Set(["social-01", "social-02"]);
     this.state.items = Array.isArray(window.GALLERY_ITEMS)
-      ? window.GALLERY_ITEMS.filter(({ id }) => !homepageOnlyIds.has(id))
+      ? window.GALLERY_ITEMS.filter(({ id }) => !excludedIds.has(id))
       : [];
 
     const requestedCategory = new URLSearchParams(window.location.search).get("category");
@@ -114,6 +114,19 @@ const Gallery = {
         this.state.trigger = card.querySelector(".gallery-item-button");
         this.open(index, items);
       });
+
+      // The case study is a separate link, never nested in the artwork preview button.
+      const projectUrl = this.caseStudyUrl(item);
+      if (projectUrl) {
+        const link = document.createElement("a");
+        link.className = "gallery-case-link";
+        link.href = projectUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View case study ↗";
+        link.setAttribute("aria-label", `View case study for ${item.title} (opens in a new tab)`);
+        card.appendChild(link);
+      }
 
       this.elements.grid.appendChild(card);
     });
@@ -238,6 +251,14 @@ const Gallery = {
     this.state.backgroundElements?.forEach((element) => { element.inert = false; });
     this.state.backgroundElements = [];
     this.state.trigger?.focus();
+  },
+
+  caseStudyUrl(item) {
+    if (!item.projectUrl) return null;
+    try {
+      const url = new URL(item.projectUrl);
+      return url.protocol === "https:" && url.hostname === "www.behance.net" ? url.href : null;
+    } catch { return null; }
   },
 
   formatCategory(category = "") {

@@ -720,3 +720,8 @@ body.lightbox-open {
   outline: 2px solid #83d396;
   outline-offset: 4px;
 }
+
+/* v109: project-specific case study links, separate from artwork preview. */
+.gallery-case-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; color: #327342; font-family: "DM Sans", sans-serif; font-size: .86rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.gallery-case-link:hover { color: var(--text); }
+.gallery-case-link:focus-visible { outline: 2px solid #327342; outline-offset: 3px; border-radius: 3px; }

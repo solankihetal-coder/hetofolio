@@ -454,3 +454,12 @@ body:has(#strip-preview[open]) { overflow:hidden; }
 #visuals.editorial-visuals .strip-card:focus-visible { outline-offset:3px; }
 @media(max-width:820px){#visuals.editorial-visuals .strip-track{width:calc(100% - 32px);} #visuals.editorial-visuals #brand-strip-track{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:560px){#visuals.editorial-visuals #visual-strip-track{grid-template-columns:1fr;} #visuals.editorial-visuals .editorial-column--mixed{grid-template-columns:1fr 1fr; align-items:start;} #visuals.editorial-visuals #brand-strip-track{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* v109: compact four-piece homepage showcase; artwork retains native proportions. */
+#visuals.editorial-visuals #visual-strip-track { --curated-gap: clamp(10px, 1.5vw, 18px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--curated-gap); align-items: center; }
+#visuals.editorial-visuals .editorial-column { gap: var(--curated-gap); }
+#visuals.editorial-visuals .editorial-column--brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#visuals.editorial-visuals .strip-actions { margin-top: clamp(22px, 3vw, 36px); }
+@media(max-width: 700px) {
+  #visuals.editorial-visuals #visual-strip-track { grid-template-columns: minmax(0, 1fr); }
+}
