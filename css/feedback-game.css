@@ -19,12 +19,12 @@ body.home-paper #home .hero-copy > p.eyebrow > .status-dot[hidden] { display:non
 #feedback-game-dialog .fg-choices,#feedback-game-dialog .fg-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
 #feedback-game-dialog .fg-choices button { min-width:65px; font:600 1.5rem Caveat,cursive; border-style:dashed; }
 #feedback-game-dialog .fg-choices button[aria-pressed=true] { background:#dce7c9; border:2px solid #327342; border-radius:45% 48% 42% 47%; }
-#feedback-game-dialog .fg-board { position:relative; display:grid; grid-template-columns:repeat(3,1fr); width:min(180px,100%); aspect-ratio:1; margin:14px auto; }
+#feedback-game-dialog .fg-board { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); width:min(180px,100%); aspect-ratio:1; gap:0; align-items:stretch; justify-items:stretch; margin:14px auto; }
 #feedback-game-dialog .fg-board > svg { position:absolute; inset:0;width:100%;height:100%;pointer-events:none; }
 #feedback-game-dialog .fg-strike { z-index:2; }
-#feedback-game-dialog .fg-cell { position:relative; z-index:1; min-width:0; min-height:0; padding:10px; border:0; border-radius:0; }
+#feedback-game-dialog .fg-cell { position:relative; z-index:1; box-sizing:border-box; width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:0; display:block; transform:none; }
 #feedback-game-dialog .fg-cell:disabled { opacity:1; }
-#feedback-game-dialog .fg-cell svg { display:block;width:100%;height:100%;pointer-events:none; }
+#feedback-game-dialog .fg-cell svg { position:absolute; display:block; inset:16.6667%; width:66.6666%; height:66.6666%; margin:0; pointer-events:none; }
 #feedback-game-dialog .fg-cell:enabled:hover { background:#fff6; }
 @media (hover:hover) and (pointer:fine) and (forced-colors:none) { body.home-paper #feedback-game-dialog button.fg-cell:enabled { cursor:url('../assets/icons/pencil.svg') 2 26,crosshair !important; } }
 #feedback-game-dialog #fg-result { font:600 1.5rem/1.15 Caveat,cursive; color:#327342; min-height:2.3em; display:grid; place-items:center; }
