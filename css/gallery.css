@@ -725,3 +725,54 @@ body.lightbox-open {
 .gallery-case-link { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; color: #327342; font-family: "DM Sans", sans-serif; font-size: .86rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .gallery-case-link:hover { color: var(--text); }
 .gallery-case-link:focus-visible { outline: 2px solid #327342; outline-offset: 3px; border-radius: 3px; }
+
+/* v110 — keep native masonry; reveal project actions on hover/focus. */
+.gallery-grid-page { --gallery-gap: clamp(12px, 2vw, 24px); }
+.gallery-item { position: relative; }
+.gallery-item-button { position: relative; border-radius: var(--radius-md); }
+.gallery-item-media { border-radius: var(--radius-md); }
+.gallery-item-info { padding: 9px 2px 0; }
+.gallery-item-info > span:not(.gallery-expand-icon) { font-size: .65rem; }
+.gallery-item-info h2 { font-size: .95rem; margin: 4px 0 0; max-width: calc(100% - 24px); }
+.gallery-expand-icon { position: absolute; right: 4px; top: 12px; font-size: 1rem !important; letter-spacing: 0 !important; }
+.gallery-case-link { text-decoration: none; }
+.gallery-case-link:hover { text-decoration: underline; }
+.gallery-item-button:hover, .gallery-item-button:focus-visible { translate: none !important; }
+.gallery-item-button:focus-visible, .gallery-case-link:focus-visible { outline: 2px solid #327342; outline-offset: 3px; }
+/* Leave shallow banners legible; overlay only on tall/square artwork. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-item--branding .gallery-item-info, .gallery-item--social .gallery-item-info {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 14px; border-radius: var(--radius-md); background: linear-gradient(transparent 20%, rgba(0,0,0,.83));
+    opacity: 0; transition: opacity .16s ease; color: #fff;
+  }
+  .gallery-item--branding .gallery-item-info > span, .gallery-item--social .gallery-item-info > span { color: #fff; }
+  .gallery-item--branding .gallery-expand-icon, .gallery-item--social .gallery-expand-icon { top: 12px; right: 12px; }
+  .gallery-item--branding:hover .gallery-item-info, .gallery-item--branding:focus-within .gallery-item-info,
+  .gallery-item--social:hover .gallery-item-info, .gallery-item--social:focus-within .gallery-item-info { opacity: 1; }
+  .gallery-item--branding.has-case-study .gallery-item-info { padding-bottom: 57px; }
+  .gallery-item--branding.has-case-study > .gallery-case-link {
+    position: absolute; bottom: 8px; left: 10px; padding: 0 12px; min-height: 40px; border-radius: 999px;
+    background: #fff; color: #171717; opacity: 0; transition: opacity .16s ease; font-size: .75rem;
+  }
+  .gallery-item--branding.has-case-study:hover > .gallery-case-link,
+  .gallery-item--branding.has-case-study:focus-within > .gallery-case-link { opacity: 1; }
+}
+.gallery-preview-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.gallery-preview-actions .gallery-case-link { padding: 0 14px; background: #e0ecd8; border-radius: 999px; color: #294f32; }
+.gallery-preview-actions [hidden], .gallery-lightbox-nav[hidden] { display: none; }
+.gallery-lightbox-image-wrap { touch-action: pan-y pinch-zoom; }
+.gallery-lightbox-page .gallery-lightbox-dialog { max-height: 92dvh; }
+.gallery-lightbox-close span, .gallery-lightbox-nav span { font-size: 27px; line-height: 1; }
+.gallery-lightbox-page .gallery-lightbox-close:hover, .gallery-lightbox-page .gallery-lightbox-nav:hover { transform: none; }
+.gallery-lightbox-page .gallery-image-feedback { color: var(--text); }
+@media (max-width: 480px) {
+  .gallery-grid-page { column-count: 2; }
+  .gallery-item-info h2 { font-size: .84rem; }
+  .gallery-case-link { font-size: .76rem; }
+  .gallery-expand-icon { display: none !important; }
+  .gallery-item-info h2 { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-item-info, .gallery-case-link, .gallery-lightbox-page { transition: none !important; }
+}

@@ -27,7 +27,7 @@ const Gallery = {
       : [];
 
     const requestedCategory = new URLSearchParams(window.location.search).get("category");
-    const validCategories = new Set(["all", "branding", "social", "graphics", "print"]);
+    const validCategories = new Set(["all", "branding", "social", "graphics", "print", "case-studies"]);
     if (requestedCategory && validCategories.has(requestedCategory)) {
       this.state.filter = requestedCategory;
     }
@@ -74,6 +74,7 @@ const Gallery = {
 
   filteredItems() {
     if (this.state.filter === "all") return this.state.items;
+    if (this.state.filter === "case-studies") return this.state.items.filter(item => this.caseStudyUrl(item));
     return this.state.items.filter((item) => item.category === this.state.filter);
   },
 
@@ -105,7 +106,7 @@ const Gallery = {
           <div class="gallery-item-info">
             <span>${this.formatCategory(item.category)}</span>
             <h2>${this.escape(item.title)}</h2>
-            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            <span class="gallery-expand-icon" aria-hidden="true">↗</span>
           </div>
         </button>
       `;
@@ -125,6 +126,7 @@ const Gallery = {
         link.rel = "noopener noreferrer";
         link.textContent = "View case study ↗";
         link.setAttribute("aria-label", `View case study for ${item.title} (opens in a new tab)`);
+        card.classList.add("has-case-study");
         card.appendChild(link);
       }
 
@@ -144,6 +146,21 @@ const Gallery = {
       element.addEventListener("click", () => this.close());
     });
 
+    let start = null;
+    const surface = lightbox.querySelector(".gallery-lightbox-image-wrap");
+    surface.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1 || event.target.closest("button, a")) { start = null; return; }
+      start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    }, { passive: true });
+    surface.addEventListener("touchcancel", () => { start = null; });
+    surface.addEventListener("touchend", event => {
+      if (!start || !event.changedTouches.length) return;
+      const dx = event.changedTouches[0].clientX - start.x;
+      const dy = event.changedTouches[0].clientY - start.y;
+      start = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) this.step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
     this.elements.previous?.addEventListener("click", () => this.step(-1));
     this.elements.next?.addEventListener("click", () => this.step(1));
 
@@ -151,7 +168,7 @@ const Gallery = {
       if (!lightbox.classList.contains("is-open")) return;
 
       if (event.key === "Tab") {
-        const controls = Array.from(lightbox.querySelectorAll("button:not([disabled])")).filter(button => !button.hidden);
+        const controls = Array.from(lightbox.querySelectorAll("button:not([disabled]), a[href]")).filter(button => !button.hidden && button.getClientRects().length);
         const first = controls[0];
         const last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) {
@@ -163,8 +180,8 @@ const Gallery = {
         }
       }
       if (event.key === "Escape") this.close();
-      if (event.key === "ArrowLeft") this.step(-1);
-      if (event.key === "ArrowRight") this.step(1);
+      if (event.key === "ArrowLeft") { event.preventDefault(); this.step(-1); }
+      if (event.key === "ArrowRight") { event.preventDefault(); this.step(1); }
     });
   },
 
@@ -180,6 +197,14 @@ const Gallery = {
     this.elements.lightboxTitle.textContent = item.title;
     this.elements.lightboxCategory.textContent = this.formatCategory(item.category);
     this.elements.lightboxCaption.textContent = item.caption || "";
+    document.getElementById("gallery-preview-count").textContent = `${index + 1} / ${visibleItems.length}`;
+    const link = document.getElementById("gallery-preview-case");
+    const url = this.caseStudyUrl(item);
+    if (!url && document.activeElement === link) this.elements.lightbox.querySelector(".gallery-lightbox-close").focus();
+    link.hidden = !url;
+    if (url) { link.href = url; link.setAttribute("aria-label", `View case study for ${item.title} (opens in a new tab)`); }
+    else link.removeAttribute("href");
+    this.elements.previous.hidden = this.elements.next.hidden = visibleItems.length < 2;
 
     this.elements.lightbox.classList.add("is-open");
     this.elements.lightbox.setAttribute("aria-hidden", "false");
@@ -230,7 +255,7 @@ const Gallery = {
 
   step(direction) {
     const items = this.state.visibleItems || [];
-    if (!items.length) return;
+    if (items.length < 2) return;
 
     const nextIndex =
       (this.state.activeIndex + direction + items.length) % items.length;
