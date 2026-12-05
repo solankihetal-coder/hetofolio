@@ -1,8 +1,8 @@
 /* v103: scroll-compensated fluid spline trail, temporary sketches and sparkles. */
 (() => {
   'use strict';
-  if (!document.body.matches('.home-paper,.play-page') || document.getElementById('portfolio-pencil-effects')) return;
-  const protectedAreas = '.project-card,.play-card,.strip-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,.dock-nav,.dock-brand-header,#personal-layout,a[href],button,summary,[role="button"],[role="link"],[onclick],input,textarea,select,label,[contenteditable],[role="textbox"],iframe,video,[draggable="true"],[aria-disabled="true"],.personal-move-handle';
+  if (!document.body.matches('.home-paper,.play-page,.gallery-pencil-page') || document.getElementById('portfolio-pencil-effects')) return;
+  const protectedAreas = '.gallery-item,.gallery-lightbox-page.is-open,.project-card,.play-card,.strip-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,.dock-nav,.dock-brand-header,#personal-layout,a[href],button,summary,[role="button"],[role="link"],[onclick],input,textarea,select,label,[contenteditable],[role="textbox"],iframe,video,[draggable="true"],[aria-disabled="true"],.personal-move-handle';
 
   const media = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference)');
   const blocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
