@@ -4,7 +4,7 @@
   if (!connect) return;
   const label = connect.querySelector('.dock-label');
   const dialogs = [...document.querySelectorAll('.dock-sheet')];
-  const inline = document.querySelector('.email-copy-row, .gallery-direct-email');
+  const inline = document.querySelector('.email-copy-row, .gallery-direct-email') || document.querySelector('.final-cta .dock-inline-contact');
   const footer = document.querySelector('.site-footer');
   const sections = [...document.querySelectorAll('main section[id]')];
   let trigger = null, timer = null, frame = 0;
