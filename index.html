@@ -71,6 +71,7 @@
 <link rel="stylesheet" href="css/beyond-design.css">
 <link rel="stylesheet" href="css/reactions.css">
 <link rel="stylesheet" href="css/feedback-game.css">
+<link rel="stylesheet" href="css/project-list.css">
 </head>
 
 <body class="home-paper">
@@ -332,161 +333,96 @@
           </p>
         </div>
 
-        <div class="work-filters reveal" role="group" aria-label="Filter projects">
-          <button class="filter-btn active" data-filter="all" type="button" aria-pressed="true">
-            <i class="fa-solid fa-layer-group"></i> All
-          </button>
-          <button class="filter-btn" data-filter="design" type="button" aria-pressed="false">
-            <i class="fa-solid fa-pen-ruler"></i> Design
-          </button>
-          <button class="filter-btn" data-filter="web" type="button" aria-pressed="false">
-            <i class="fa-solid fa-code"></i> Web
-          </button>
-        </div>
+        <div class="project-grid project-list" id="project-grid">
 
-        <div class="project-grid" id="project-grid">
-
-          <article class="project-card project-card-large reveal" data-category="design">
-            <div class="project-image">
-              <img src="assets/images/projects/dhobighat-promo.webp"
-                   alt="DhobiGhat’s purple laundry app branding with Dobi, a phone, and folded towels"
-                   loading="lazy" width="1450" height="816">
-              <span class="project-badge"><i class="fa-solid fa-mobile-screen"></i> Product Design</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">UX Research · Product Design · Branding</div>
-              <h3>DhobiGhat</h3>
-              <p>Less laundry hassle for students and shared-space residents.</p>
-              <div class="project-actions">
-                <a href="https://www.behance.net/gallery/259090455/DhobiGhat-Laundry-Mobile-App" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-small">
-                  Case Study <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-                <a href="https://www.figma.com/proto/f9Fv0Bx60ilYJidUBGUBNX/DhobiGhat?node-id=302-2576&amp;t=RwMNqcnJrS8vL0lu-0&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=0%3A1&amp;starting-point-node-id=302%3A2432&amp;show-proto-sidebar=1" target="_blank" rel="noopener noreferrer" class="text-link">
-                  Prototype <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+          <article class="project-card project-list-item reveal" data-category="design">
+            <a class="project-row-link" href="https://www.behance.net/gallery/259090455/DhobiGhat-Laundry-Mobile-App" target="_blank" rel="noopener noreferrer" aria-label="View case study: DhobiGhat (opens in a new tab)">
+              <span class="project-number" aria-hidden="true">01</span>
+              <div class="project-content">
+                <div class="project-meta">UX Research · Product Design · Branding</div>
+                <h3>DhobiGhat</h3>
+                <p>Less laundry hassle for students and shared-space residents.</p>
               </div>
-            </div>
+              <div class="project-image">
+                <img src="assets/images/projects/dhobighat-promo.webp"
+                     alt="DhobiGhat’s purple laundry app branding with Dobi, a phone, and folded towels"
+                     loading="lazy"
+                     width="1450"
+                     height="816">
+              </div>
+              <span class="project-row-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg>
+              </span>
+            </a>
           </article>
 
-          <article class="project-card reveal" data-category="design">
-            <div class="project-image">
-              <img src="assets/images/projects/swachhta-civic-branding-1100.webp" srcset="assets/images/projects/swachhta-civic-branding-640.webp 640w, assets/images/projects/swachhta-civic-branding-1100.webp 1100w, assets/images/projects/swachhta-civic-branding-1672.webp 1672w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1050px) calc((100vw - 64px) / 2), 600px"
-                   alt="Swachhata app project preview"
-                   loading="lazy" width="1672" height="941">
-              <span class="project-badge"><i class="fa-solid fa-mobile-screen"></i> Product Design</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">UX Research · UI/UX · Figma</div>
-              <h3>Swachhata App</h3>
-              <p>Making civic complaints easier to report, track, and understand.</p>
-              <div class="project-actions">
-                <a href="https://www.behance.net/gallery/246742015/Swachhta-App-Case-study" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-small">
-                  Case Study <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-                <a href="https://www.figma.com/proto/No2d6pMkH1D3RGP3eanP6n/swachhta?node-id=120-1462&t=iQewN7vkGWN8iUmu-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=120%3A1462"
-                   target="_blank" rel="noopener noreferrer" class="text-link">
-                  Prototype <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+          <article class="project-card project-list-item reveal" data-category="design">
+            <a class="project-row-link" href="https://www.behance.net/gallery/246742015/Swachhta-App-Case-study" target="_blank" rel="noopener noreferrer" aria-label="View case study: Swachhata App (opens in a new tab)">
+              <span class="project-number" aria-hidden="true">02</span>
+              <div class="project-content">
+                <div class="project-meta">UX Research · UI/UX · Figma</div>
+                <h3>Swachhata App</h3>
+                <p>Making civic complaints easier to report, track, and understand.</p>
               </div>
-            </div>
+              <div class="project-image">
+                <img src="assets/images/projects/swachhta-civic-branding-1100.webp"
+                     srcset="assets/images/projects/swachhta-civic-branding-640.webp 640w, assets/images/projects/swachhta-civic-branding-1100.webp 1100w, assets/images/projects/swachhta-civic-branding-1672.webp 1672w"
+                     sizes="(max-width: 600px) 150px, (max-width: 1050px) 26vw, 300px"
+                     alt="Swachhata app project preview"
+                     loading="lazy"
+                     width="1672"
+                     height="941">
+              </div>
+              <span class="project-row-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg>
+              </span>
+            </a>
           </article>
 
-          <!-- <article class="project-card reveal" data-category="web">
-            <div class="project-image">
-              <img src="assets/images/projects/twirl-around-world-banner.png"
-                   alt="Swachhata app project preview"
-                   loading="lazy" width="744" height="376">
-              <span class="project-badge"><i class="fa-solid fa-mobile-screen"></i> Product Design</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">Web Design · Development</div>
-              <h3>Twirl Around World</h3>
-              <p>A live travel brand website designed end-to-end and shipped to a real domain.</p>
-              <a href="pages/projects/twirl-around-world.html" class="text-link">
-                Project <i class="fa-solid fa-arrow-right"></i>
-              </a>
-            </div>
-          </article> -->
-
-          <article class="project-card reveal reveal-delay-1" data-category="web">
-            <div class="project-image">
-              <img src="assets/images/projects/playscape-logistics-workspace-1100.webp" srcset="assets/images/projects/playscape-logistics-workspace-640.webp 640w, assets/images/projects/playscape-logistics-workspace-1100.webp 1100w, assets/images/projects/playscape-logistics-workspace-1672.webp 1672w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1050px) calc((100vw - 64px) / 2), 600px"
-                   alt="Play Scape Shippers website preview"
-                   loading="lazy" width="1672" height="941">
-              <span class="project-badge"><i class="fa-solid fa-truck-fast"></i> Business Website</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">Web Design · Business</div>
-              <h3>Play Scape Shippers</h3>
-              <p>A clearer digital presence for a logistics and export business.</p>
-              <div class="project-actions">
-              <a href="pages/projects/play-scape-shippers.html" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-small">
-                  Case Study <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-              <!-- <a href="pages/projects/play-scape-shippers.html" class="btn btn-outline btn-small">
-                Case Study <i class="fa-solid fa-arrow-right"></i>
-              </a> -->
-              <!-- <a href="pages/projects/play-scape-shippers.html" class="text-link">
-                Project <i class="fa-solid fa-arrow-right"></i>
-              </a> -->
+          <article class="project-card project-list-item reveal" data-category="web">
+            <a class="project-row-link" href="pages/projects/play-scape-shippers.html" target="_blank" rel="noopener noreferrer" aria-label="View case study: Play Scape Shippers (opens in a new tab)">
+              <span class="project-number" aria-hidden="true">03</span>
+              <div class="project-content">
+                <div class="project-meta">Web Design · Business</div>
+                <h3>Play Scape Shippers</h3>
+                <p>A clearer digital presence for a logistics and export business.</p>
               </div>
-          </div>
+              <div class="project-image">
+                <img src="assets/images/projects/playscape-logistics-workspace-1100.webp"
+                     srcset="assets/images/projects/playscape-logistics-workspace-640.webp 640w, assets/images/projects/playscape-logistics-workspace-1100.webp 1100w, assets/images/projects/playscape-logistics-workspace-1672.webp 1672w"
+                     sizes="(max-width: 600px) 150px, (max-width: 1050px) 26vw, 300px"
+                     alt="Play Scape Shippers website preview"
+                     loading="lazy"
+                     width="1672"
+                     height="941">
+              </div>
+              <span class="project-row-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg>
+              </span>
+            </a>
           </article>
 
-          <!-- <article class="project-card reveal reveal-delay-2" data-category="web">
-            <div class="project-image">
-              <img src="assets/images/projects/table-generator-banner.svg"
-                   alt="Table Generator project preview"
-                   loading="lazy" width="1000" height="437">
-              <span class="project-badge"><i class="fa-solid fa-table"></i> Web Tool</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">HTML · CSS · JavaScript</div>
-              <h3>Table Generator</h3>
-              <p>A lightweight web tool for generating multiplication tables instantly.</p>
-              <div class="project-actions">
-                <a href="pages/projects/table-generator.html" class="btn btn-outline btn-small">Case Study</a>
-                <a href="https://solankihetal-coder.github.io/Table-Generator/" target="_blank" rel="noopener noreferrer" class="text-link">Live <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <article class="project-card project-list-item reveal" data-category="design web">
+            <a class="project-row-link" href="pages/projects/smart-e-commerce.html" target="_blank" rel="noopener noreferrer" aria-label="View case study: SavvyShopper (opens in a new tab)">
+              <span class="project-number" aria-hidden="true">04</span>
+              <div class="project-content">
+                <div class="project-meta">UI/UX Design · Systems Analysis · Waterfall SDLC</div>
+                <h3>SavvyShopper</h3>
+                <p>Simplifying the shopping journey for herbal and Ayurvedic products.</p>
               </div>
-            </div>
-          </article> -->
-
-          <!-- <article class="project-card reveal" data-category="web">
-            <div class="project-image">
-              <img src="assets/images/projects/calculator/kuromi_banner.webp"
-                   alt="Kuromi's Chaos Calculator project preview"
-                   loading="lazy" width="900" height="1086">
-              <span class="project-badge"><i class="fa-solid fa-calculator"></i> Web Tool</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">HTML · CSS · JavaScript</div>
-              <h3>Kuromi's Chaos Calculator</h3>
-              <p>Squares, cubes & roots — served with sarcasm. Built with love for a sister.</p>
-              <div class="project-actions">
-                <a href="pages/projects/calculator.html" class="btn btn-outline btn-small">Case Study</a>
-                <a href="https://solankihetal-coder.github.io/Square-Cube-Square-Root/" target="_blank" rel="noopener noreferrer" class="text-link">Live <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              <div class="project-image">
+                <img src="assets/images/projects/savvyshopper-brand-identity-1100.webp"
+                     srcset="assets/images/projects/savvyshopper-brand-identity-640.webp 640w, assets/images/projects/savvyshopper-brand-identity-1100.webp 1100w, assets/images/projects/savvyshopper-brand-identity-1672.webp 1672w"
+                     sizes="(max-width: 600px) 150px, (max-width: 1050px) 26vw, 300px"
+                     alt="SavvyShopper e-commerce project preview"
+                     loading="lazy"
+                     width="1672"
+                     height="941">
               </div>
-            </div>
-          </article> -->
-
-          <article class="project-card reveal reveal-delay-1" data-category="design web">
-            <div class="project-image">
-              <img src="assets/images/projects/savvyshopper-brand-identity-1100.webp" srcset="assets/images/projects/savvyshopper-brand-identity-640.webp 640w, assets/images/projects/savvyshopper-brand-identity-1100.webp 1100w, assets/images/projects/savvyshopper-brand-identity-1672.webp 1672w" sizes="(max-width: 820px) calc(100vw - 32px), (max-width: 1050px) calc((100vw - 64px) / 2), 600px"
-                   alt="SavvyShopper e-commerce project preview"
-                   loading="lazy" width="1672" height="941">
-              <span class="project-badge"><i class="fa-solid fa-cart-shopping"></i> E-commerce</span>
-            </div>
-            <div class="project-content">
-              <div class="project-meta">UI/UX Design · Systems Analysis · Waterfall SDLC</div>
-              <h3>SavvyShopper</h3>
-              <p>Simplifying the shopping journey for herbal and Ayurvedic products.</p>
-              <div class="project-actions">
-              <a href="pages/projects/smart-e-commerce.html" target="_blank" rel="noopener noreferrer" class="btn btn-dark btn-small">
-                  Case Study <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
-              <!-- <a href="pages/projects/smart-e-commerce.html" class="btn btn-outline btn-small">Case Study <i class="fa-solid fa-arrow-right"></i></a> -->
-            </div>
-          </div>    
+              <span class="project-row-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M9 6h9v9"/></svg>
+              </span>
+            </a>
           </article>
 
         </div>

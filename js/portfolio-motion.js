@@ -73,18 +73,22 @@
  let active;
  function hide() { cursor.hidden = true; active?.removeAttribute('data-cursor-active'); active = null; }
  document.querySelectorAll('#work .project-card').forEach(card => {
-   const media = card.querySelector('.project-image');
-   const links = [...card.querySelectorAll('.project-content a[href], .project-info a[href], .project-actions a[href]')];
-   const destination = links.find(a => /case study/i.test(a.textContent));
-   if (!media || media.querySelector('a') || !destination) return;
-   const link = document.createElement('a');
-   link.className = 'project-image-link'; link.href = destination.href;
-   if(destination.target) link.target = destination.target;
-   link.rel = destination.rel;
+   // Native full-row links, with the legacy image-link fallback.
+   let link = card.querySelector('.project-row-link');
    const label = 'View case study';
-   link.setAttribute('aria-label', label + ': ' + (card.querySelector('h3')?.textContent || 'project'));
-   while(media.firstChild) link.append(media.firstChild);
-   media.append(link);
+   if (!link) {
+     const media = card.querySelector('.project-image');
+     const links = [...card.querySelectorAll('.project-content a[href], .project-info a[href], .project-actions a[href]')];
+     const destination = links.find(a => /case study/i.test(a.textContent));
+     if (!media || media.querySelector('a') || !destination) return;
+     link = document.createElement('a');
+     link.className = 'project-image-link'; link.href = destination.href;
+     if(destination.target) link.target = destination.target;
+     link.rel = destination.rel;
+     link.setAttribute('aria-label', label + ': ' + (card.querySelector('h3')?.textContent || 'project'));
+     while(media.firstChild) link.append(media.firstChild);
+     media.append(link);
+   }
    link.addEventListener('pointermove', event => {
      if (!mouse.matches || reduced.matches || event.pointerType !== 'mouse') return hide();
      active = link; link.setAttribute('data-cursor-active',''); cursor.textContent = label; cursor.hidden = false;
