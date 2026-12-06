@@ -1,4 +1,4 @@
-/* v103: scroll-compensated fluid spline trail, temporary sketches and sparkles. */
+/* Doodle & Destroy: multi-stroke sketches, gravity, impact fragments, and the existing pencil effects. */
 (() => {
   'use strict';
   if (!document.body.matches('.home-paper,.play-page,.gallery-pencil-page') || document.getElementById('portfolio-pencil-effects')) return;
@@ -14,17 +14,28 @@
   let lastScrollX = window.scrollX;
   let lastScrollY = window.scrollY;
   let pressed = false;
-  let pending = null, active = null, drawings = [];
-  const HOLD = 3000, FADE = 800, THRESHOLD = 6;
+  let pending = null, active = null, drawings = [], fragments = [];
+  const HOLD = 1600, THRESHOLD = 6;
+  const GRAVITY = 1800, FLOOR_INSET = 2;
+  const MAX_DRAWINGS = 8, MAX_STROKES = 24, MAX_POINTS = 6000, MAX_FRAGMENTS = 360;
   const drawBlocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
   function canStart(e) {
     return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
   }
-  function resetDrawing() { pending = active = null; drawings = []; }
+  function resetDrawing() { pending = active = null; drawings = []; fragments = []; }
   function finish(e, cancelled = false) {
     if (!pending && !active) return;
     if (e && e.pointerId !== (active || pending).id) return;
-    if (active) { active.released = performance.now(); active = null; }
+    if (active) {
+      const d = active.drawing;
+      if (cancelled) {
+        d.strokes = d.strokes.filter(stroke => stroke !== active.points);
+        d.pointCount = d.strokes.reduce((sum, stroke) => sum + stroke.length, 0);
+      }
+      if (d.strokes.length) d.released = performance.now();
+      else drawings = drawings.filter(item => item !== d);
+      active = null;
+    }
     else if (pending && !cancelled && safe(e.clientX,e.clientY)) addSparkleBurst(pending.x,pending.y);
     pending = null; schedule();
   }
@@ -165,19 +176,109 @@
       drawSparkle(x, y, size, rotation, alpha, Math.max(1.1, 1.7 - age * 0.4));
     }
 
-    drawings = drawings.filter(d => d.released === null || now - d.released < HOLD + FADE);
+    // The sketch is a single rigid body, including all its separate pen strokes.
     for (const d of drawings) {
-      const p = d.points;
-      if (p.length < 2) continue;
-      const alpha = d.released === null ? .85 : .85 * Math.max(0, 1 - Math.max(0, now - d.released - HOLD) / FADE);
-      ctx.strokeStyle = `rgba(${TRAIL_COLOR},${alpha})`;
+      if (d.phase === 'ink' && d.released !== null && now - d.released >= HOLD && !pending) detach(d, now);
+      if (d.phase === 'fall') advanceFall(d, now);
+      if (d.phase === 'shattered') continue;
+      ctx.save();
+      if (d.phase === 'fall') {
+        ctx.translate(d.cx, d.cy + d.offset);
+        ctx.rotate(d.angle);
+        ctx.translate(-d.cx, -d.cy);
+      }
+      ctx.strokeStyle = `rgba(${TRAIL_COLOR},.85)`;
       ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
-      for (let i=1;i<p.length-1;i++) ctx.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
-      ctx.lineTo(p[p.length-1].x,p[p.length-1].y); ctx.stroke();
+      for (const stroke of d.strokes) paintStroke(stroke);
+      ctx.restore();
     }
+    drawings = drawings.filter(d => d.phase !== 'shattered');
+    paintFragments(now);
     ctx.restore();
-    if (trails.length || sparkles.length || drawings.some(d=>d.released !== null)) schedule();
+    if (trails.length || sparkles.length || fragments.length || drawings.some(d => d.released !== null)) schedule();
+  }
+
+  function paintStroke(p) {
+    if (p.length < 2) return;
+    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+    for (let i=1;i<p.length-1;i++) ctx.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+    ctx.lineTo(p[p.length-1].x,p[p.length-1].y); ctx.stroke();
+  }
+
+  function detach(d, now) {
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    for (const stroke of d.strokes) for (const p of stroke) {
+      minX=Math.min(minX,p.x); minY=Math.min(minY,p.y);
+      maxX=Math.max(maxX,p.x); maxY=Math.max(maxY,p.y);
+    }
+    d.cx=(minX+maxX)/2; d.cy=(minY+maxY)/2;
+    d.phase='fall'; d.offset=0; d.vy=30; d.angle=0;
+    d.spin=(Math.random()<.5?-1:1)*(.16+Math.random()*.22);
+    d.last=now;
+  }
+
+  function advanceFall(d, now) {
+    const dt=Math.min(.04,Math.max(0,(now-d.last)/1000));
+    d.last=now;
+    d.vy+=GRAVITY*dt; d.offset+=d.vy*dt;
+    d.angle=Math.max(-.28,Math.min(.28,d.angle+d.spin*dt));
+    const sin=Math.sin(d.angle), cos=Math.cos(d.angle);
+    let bottom=-Infinity;
+    for (const stroke of d.strokes) for (const p of stroke) {
+      bottom=Math.max(bottom,d.cy+d.offset+(p.x-d.cx)*sin+(p.y-d.cy)*cos+1.25);
+    }
+    const floor=innerHeight-FLOOR_INSET;
+    if (bottom>=floor) {
+      d.offset-=bottom-floor;
+      shatter(d,now,floor);
+      d.phase='shattered';
+    }
+  }
+
+  function shatter(d, now, floor) {
+    const sin=Math.sin(d.angle), cos=Math.cos(d.angle);
+    // Sample real ink segments, not arbitrary confetti: fragments inherit the doodle's colour and shape.
+    const segments=[];
+    let total=0;
+    for (const stroke of d.strokes) for (let i=1;i<stroke.length;i++) {
+      const a=stroke[i-1], b=stroke[i], length=Math.hypot(b.x-a.x,b.y-a.y);
+      if (length<.5) continue;
+      total+=length; segments.push({a,b,end:total,length});
+    }
+    if (!segments.length) return;
+    const count=Math.min(100,Math.max(18,Math.round(total/7)));
+    let j=0;
+    for (let i=0;i<count;i++) {
+      const target=(i+.5)*total/count;
+      while (j<segments.length-1 && segments[j].end<target) j++;
+      const {a,b,end,length}=segments[j];
+      const t=(target-(end-length))/length;
+      const px=a.x+(b.x-a.x)*t-d.cx, py=a.y+(b.y-a.y)*t-d.cy;
+      const x=d.cx+px*cos-py*sin, y=d.cy+d.offset+px*sin+py*cos;
+      const spread=(x-d.cx)*.65;
+      // Lower fragments launch up from the contact point; upper ink breaks in place.
+      fragments.push({x:Math.max(1,Math.min(innerWidth-1,x)),y:Math.min(floor-1,y),
+        vx:Math.max(-420,Math.min(420,spread+(Math.random()-.5)*350)),
+        vy:y>floor-55?-(100+Math.random()*260):-(40+Math.random()*120),
+        angle:Math.atan2(b.y-a.y,b.x-a.x)+d.angle,
+        spin:(Math.random()-.5)*15,size:2+Math.random()*7,
+        width:1+Math.random()*1.4,born:now,last:now,life:650+Math.random()*500});
+    }
+    if (fragments.length>MAX_FRAGMENTS) fragments=fragments.slice(-MAX_FRAGMENTS);
+  }
+
+  function paintFragments(now) {
+    fragments=fragments.filter(f=>now-f.born<f.life);
+    const floor=innerHeight-FLOOR_INSET;
+    for (const f of fragments) {
+      const dt=Math.min(.04,Math.max(0,(now-f.last)/1000)); f.last=now;
+      f.vy+=GRAVITY*.55*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.angle+=f.spin*dt;
+      if (f.y>floor) { f.y=floor; f.vy=-Math.abs(f.vy)*.38; f.vx*=.72; f.spin*=.7; }
+      const alpha=.9*Math.pow(Math.max(0,1-(now-f.born)/f.life),.75);
+      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.angle);
+      ctx.strokeStyle=`rgba(${TRAIL_COLOR},${alpha})`; ctx.lineWidth=f.width; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-f.size/2,0); ctx.lineTo(f.size/2,0); ctx.stroke(); ctx.restore();
+    }
   }
 
   function addSparkleBurst(x, y) {
@@ -242,8 +343,16 @@
     if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
     if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
       if (window.getSelection()?.toString() || document.querySelector('.is-dragging')) { pending=null; return; }
-      active={id:pending.id,points:[{x:pending.x,y:pending.y}],released:null};
-      drawings.push(active); if(drawings.length>24) drawings.shift(); pending=null;
+      const now=performance.now();
+      let d=drawings[drawings.length-1];
+      if (!d || d.phase!=='ink' || d.released===null || now-d.released>HOLD || d.strokes.length>=MAX_STROKES || d.pointCount>=MAX_POINTS) {
+        d={phase:'ink',strokes:[],pointCount:0,released:null};
+        drawings.push(d); if (drawings.length>MAX_DRAWINGS) drawings.shift();
+      }
+      d.released=null;
+      const points=[{x:pending.x,y:pending.y}];
+      d.strokes.push(points); d.pointCount++;
+      active={id:pending.id,points,drawing:d}; pending=null;
       trails=[];
     }
     if(!pressed) {
@@ -253,7 +362,11 @@
     }
     if(active && active.id===e.pointerId){
       const p=active.points, last=p[p.length-1];
-      if(Math.hypot(pointer.x-last.x,pointer.y-last.y)>=1){p.push(pointer); if(p.length>6000)p.shift(); schedule();}
+      if(Math.hypot(pointer.x-last.x,pointer.y-last.y)>=1){
+        if (active.drawing.pointCount<MAX_POINTS) {p.push(pointer); active.drawing.pointCount++;}
+        else if (p.length>1) p[p.length-1]=pointer;
+        schedule();
+      }
     }
   }, {passive:true});
   window.addEventListener('pointerdown', e => {
