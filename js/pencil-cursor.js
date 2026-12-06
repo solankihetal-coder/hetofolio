@@ -26,6 +26,8 @@
   // Completed sketches stay in viewport coordinates, independent of document scrolling.
   function onDrawingScroll() {
     hideHint();
+    hintQuietUntil = performance.now()+500;
+    queueHint();
     if (active || pending) { finish(null, true); pressed = false; }
     const now = performance.now();
     for (const d of drawings) {
@@ -69,55 +71,109 @@
     return true;
   }
 
-  // A brief discoverability hint follows the pencil, never intercepting clicks.
-  const HINT_DELAY = 1200, HINT_DURATION = 2400, HINT_INTERVAL = 18000, MAX_HINTS = 3;
+  // Early, non-blocking onboarding. The first hint does not require pointer movement.
+  const HINT_DELAY = 1500, HINT_DURATION = 3500, HINT_INTERVAL = 13500, MAX_HINTS = 2;
+  const HINT_KEY = 'hetofolio-doodle-discovered-v1';
   let hint = null, hintTimer = 0, hintOffTimer = 0;
-  let hintVisible = false, hintCount = 0, nextHint = 0, hasDrawn = false;
+  let hintVisible = false, hintCount = 0, nextHint = null, hasDrawn = false;
+  let hintFollowsPointer = false, hintQuietUntil = 0;
+  const homeHint = document.body.matches('.home-paper');
+  try { hasDrawn = localStorage.getItem(HINT_KEY) === '1'; } catch (_) { /* session fallback */ }
   function hideHint() {
     clearTimeout(hintTimer); hintTimer = 0;
     clearTimeout(hintOffTimer); hintOffTimer = 0;
-    hintVisible = false;
+    hintVisible = false; hintFollowsPointer = false;
     if (hint) hint.style.opacity = '0';
   }
   function hintEligible() {
-    return !!ctx && media.matches && !!pointer && !pressed && !pending && !active &&
-      !document.hidden && !hasDrawn && hintCount < MAX_HINTS && safe(pointer.x, pointer.y) &&
-      !document.querySelector('.is-dragging');
+    return !!ctx && media.matches && !pressed && !pending && !active &&
+      !document.hidden && document.hasFocus() && !hasDrawn && hintCount < MAX_HINTS &&
+      !document.querySelector('#page-loader, dialog[open], .is-dragging, .gallery-lightbox-page.is-open');
   }
-  function positionHint() {
-    if (!hint || !pointer) return;
+  function createHint() {
+    if (hint) return;
+    hint = document.createElement('div');
+    hint.id = 'portfolio-pencil-hint';
+    hint.textContent = 'Draw something. Trust me.';
+    hint.setAttribute('aria-hidden', 'true');
+    Object.assign(hint.style, {
+      position:'fixed', zIndex:'9997', pointerEvents:'none', userSelect:'none',
+      boxSizing:'border-box', maxWidth:'calc(100vw - 16px)',
+      padding:'7px 11px', borderRadius:'8px', whiteSpace:'nowrap',
+      background:'#e6f2e8', color:'#245237', border:'1px solid #b8d9bf',
+      boxShadow:'0 3px 12px rgba(0,0,0,.08)',
+      fontFamily:'inherit', fontSize:'12px', fontWeight:'600', lineHeight:'1.4',
+      opacity:'0', transition:'opacity 160ms ease'
+    });
+    document.body.append(hint);
+  }
+  function hintFits(x, y, w, h) {
+    if (x < 8 || y < 8 || x + w > innerWidth - 8 || y + h > innerHeight - 80) return false;
+    // Sample the entire bubble footprint to avoid placing it on text, cards or controls.
+    for (const fx of [0,.25,.5,.75,1]) for (const fy of [0,.5,1]) {
+      if (!safe(x+w*fx, y+h*fy)) return false;
+    }
+    return true;
+  }
+  function placeHint(x,y) {
+    hint.style.left = Math.round(x) + 'px';
+    hint.style.top = Math.round(y) + 'px';
+  }
+  function positionHint(allowFallback = true) {
+    if (!hint) return false;
     const w = hint.offsetWidth, h = hint.offsetHeight;
-    const x = pointer.x + 18 + w <= innerWidth - 8 ? pointer.x + 18 : pointer.x - w - 18;
-    const y = pointer.y - h - 12 >= 8 ? pointer.y - h - 12 : pointer.y + 22;
-    hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
-    hint.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+    const hero = homeHint ? document.getElementById('home')?.getBoundingClientRect() : null;
+    const heroVisible = hero && hero.bottom > 100 && hero.top < innerHeight - 100;
+    const inHero = (x,y) => !heroVisible || (x >= hero.left && x+w <= hero.right && y >= hero.top && y+h <= hero.bottom);
+    if (pointer && safe(pointer.x,pointer.y)) {
+      for (const [x,y] of [[pointer.x+18,pointer.y-h-12],[pointer.x-w-18,pointer.y-h-12],
+        [pointer.x+18,pointer.y+22],[pointer.x-w-18,pointer.y+22]]) {
+        if (inHero(x,y) && hintFits(x,y,w,h)) { placeHint(x,y); hintFollowsPointer=true; return true; }
+      }
+    }
+    if (!allowFallback || !homeHint) return false;
+    // When the mouse has not moved (or is on a control), use a quiet hero background area.
+    const top = heroVisible ? Math.max(8, hero.top+12) : 12;
+    const bottom = Math.min(innerHeight-80-h, heroVisible ? hero.bottom-h-12 : innerHeight-80-h);
+    const left = heroVisible ? Math.max(8,hero.left+12) : 12;
+    const right = Math.min(innerWidth-w-8,heroVisible ? hero.right-w-12 : innerWidth-w-12);
+    if (bottom < top || right < left) return false;
+    const xs = [.64,.82,.45,.96,.04,.24,.5].map(f=>left+(right-left)*f);
+    const ys = [.82,.64,.95,.48,.3,.12,0].map(f=>top+(bottom-top)*f);
+    for (const y of ys) for (const x of xs) {
+      if (hintFits(x,y,w,h)) { placeHint(x,y); hintFollowsPointer=false; return true; }
+    }
+    return false;
   }
   function queueHint() {
-    if (hasDrawn || hintCount >= MAX_HINTS || hintTimer || hintVisible || !hintEligible()) return;
+    if (!ctx || !media.matches || hasDrawn || hintCount >= MAX_HINTS || hintTimer || hintVisible || document.hidden || !document.hasFocus()) return;
+    if (!homeHint && !pointer) return;
+    // Start the 1.5s countdown after the real loading overlay has gone away.
+    if (document.getElementById('page-loader')) {
+      hintTimer = setTimeout(() => { hintTimer=0; queueHint(); }, 150);
+      return;
+    }
+    if (nextHint === null) nextHint = performance.now() + HINT_DELAY;
     hintTimer = setTimeout(() => {
       hintTimer = 0;
-      if (!hintEligible()) return;
-      if (!hint) {
-        hint = document.createElement('div');
-        hint.id = 'portfolio-pencil-hint';
-        hint.textContent = 'Doodle & see what happens!';
-        hint.setAttribute('aria-hidden', 'true');
-        Object.assign(hint.style, {
-          position:'fixed', zIndex:'9997', pointerEvents:'none', userSelect:'none',
-          boxSizing:'border-box', maxWidth:'calc(100vw - 16px)',
-          padding:'7px 11px', borderRadius:'8px', whiteSpace:'nowrap',
-          background:'#e6f2e8', color:'#245237', border:'1px solid #b8d9bf',
-          boxShadow:'0 3px 12px rgba(0,0,0,.08)',
-          fontFamily:'inherit', fontSize:'12px', fontWeight:'600', lineHeight:'1.4',
-          opacity:'0', transition:'opacity 160ms ease'
-        });
-        document.body.append(hint);
+      if (hintEligible()) {
+        createHint();
+        if (positionHint()) {
+          hintVisible = true; hintCount++; nextHint = performance.now() + HINT_INTERVAL;
+          hint.style.opacity = '1';
+          hintOffTimer = setTimeout(() => { hideHint(); queueHint(); }, HINT_DURATION);
+          return;
+        }
       }
-      positionHint();
-      hintVisible = true; hintCount++; nextHint = performance.now() + HINT_INTERVAL;
-      hint.style.opacity = '1';
-      hintOffTimer = setTimeout(() => { hideHint(); queueHint(); }, HINT_DURATION);
-    }, Math.max(HINT_DELAY, nextHint - performance.now()));
+      // Retry briefly if scrolling, a dialog or a protected area prevented the hint.
+      hintQuietUntil = performance.now()+500;
+      queueHint();
+    }, Math.max(0,nextHint-performance.now(),hintQuietUntil-performance.now()));
+  }
+  function rememberDiscovery() {
+    hasDrawn=true;
+    try { localStorage.setItem(HINT_KEY,'1'); } catch (_) { /* session fallback */ }
+    hideHint();
   }
 
   function clearEffects() {
@@ -137,6 +193,7 @@
     canvas.height = Math.round(window.innerHeight * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     clearEffects();
+    queueHint();
   }
 
   function sync() {
@@ -403,8 +460,8 @@
     if (e.pointerType !== 'mouse' || !media.matches || !ctx) return;
     pointer = { x:e.clientX, y:e.clientY };
     if (hintVisible) {
-      if (!pressed && safe(pointer.x,pointer.y) && !document.querySelector('.is-dragging')) positionHint();
-      else hideHint();
+      if (hintFollowsPointer && (!hintEligible() || !positionHint(false))) { hideHint(); queueHint(); }
+      else if (!hintEligible()) { hideHint(); queueHint(); }
     } else if (!pressed && !hasDrawn && hintCount < MAX_HINTS) queueHint();
     if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
     if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
@@ -419,7 +476,7 @@
       const points=[{x:pending.x,y:pending.y}];
       d.strokes.push(points); d.pointCount++;
       active={id:pending.id,points,drawing:d}; pending=null;
-      hasDrawn=true; hideHint();
+      rememberDiscovery();
       trails=[];
     }
     if(!pressed) {
@@ -442,8 +499,8 @@
     if(canStart(e)&&!e.defaultPrevented) pending={id:e.pointerId,x:e.clientX,y:e.clientY};
     schedule();
   }, {passive:true});
-  window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;trails=[];}}, {passive:true});
-  window.addEventListener('pointercancel', e=>{finish(e,true);pressed=false;pointer=null;}, {passive:true});
+  window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;trails=[];queueHint();}}, {passive:true});
+  window.addEventListener('pointercancel', e=>{finish(e,true);pressed=false;pointer=null;queueHint();}, {passive:true});
 
   window.addEventListener('scroll', () => {
     const dx = window.scrollX - lastScrollX;
@@ -474,10 +531,11 @@
   document.documentElement.addEventListener('pointerleave', () => {
     pointer = null; pressed = false; hideHint();
     if (active || pending) finish(null,true);
-    trails=[]; schedule();
+    trails=[]; schedule(); queueHint();
   });
   window.addEventListener('blur', () => { pointer = null; pressed = false; clearEffects(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; pressed = false; clearEffects(); } });
+  window.addEventListener('focus', queueHint);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; pressed = false; clearEffects(); } else queueHint(); });
   window.addEventListener('resize', resize, { passive: true });
   media.addEventListener('change', sync);
 
