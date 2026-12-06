@@ -55,3 +55,11 @@ body:has(.connect-dock) .site-footer { padding-bottom: calc(96px + env(safe-area
 .dock-resume-strip:hover { transform:rotate(0); background:#cbdcb4; color:#294f32; }
 .dock-resume-strip:focus-visible { outline:3px solid #327342; outline-offset:-5px; }
 @media(prefers-reduced-motion:reduce){.dock-resume-strip{transition:none;}}
+
+/* Shared dock: fade away in the contact/footer area without shifting layout. */
+.connect-dock { opacity: 1; visibility: visible; transition: opacity .22s ease, visibility 0s linear; }
+.connect-dock.is-footer-hidden { opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; }
+.connect-dock.is-footer-hidden > button { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .connect-dock, .connect-dock.is-footer-hidden { transition: none; }
+}
