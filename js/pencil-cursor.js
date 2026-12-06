@@ -15,14 +15,23 @@
   let lastScrollY = window.scrollY;
   let pressed = false;
   let pending = null, active = null, drawings = [], fragments = [];
-  const HOLD = 1600, THRESHOLD = 6;
-  const GRAVITY = 1800, FLOOR_INSET = 2;
+  const HOLD = 450, THRESHOLD = 6;
+  const GRAVITY = 4200, FALL_START_SPEED = 400, FLOOR_INSET = 2;
   const MAX_DRAWINGS = 8, MAX_STROKES = 24, MAX_POINTS = 6000, MAX_FRAGMENTS = 360;
   const drawBlocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
   function canStart(e) {
     return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
   }
   function resetDrawing() { pending = active = null; drawings = []; fragments = []; }
+  // Completed sketches stay in viewport coordinates, independent of document scrolling.
+  function onDrawingScroll() {
+    hideHint();
+    if (active || pending) { finish(null, true); pressed = false; }
+    const now = performance.now();
+    for (const d of drawings) {
+      if (d.phase === 'ink' && d.released !== null) detach(d, now);
+    }
+  }
   function finish(e, cancelled = false) {
     if (!pending && !active) return;
     if (e && e.pointerId !== (active || pending).id) return;
@@ -60,7 +69,59 @@
     return true;
   }
 
+  // A brief discoverability hint follows the pencil, never intercepting clicks.
+  const HINT_DELAY = 1200, HINT_DURATION = 2400, HINT_INTERVAL = 18000, MAX_HINTS = 3;
+  let hint = null, hintTimer = 0, hintOffTimer = 0;
+  let hintVisible = false, hintCount = 0, nextHint = 0, hasDrawn = false;
+  function hideHint() {
+    clearTimeout(hintTimer); hintTimer = 0;
+    clearTimeout(hintOffTimer); hintOffTimer = 0;
+    hintVisible = false;
+    if (hint) hint.style.opacity = '0';
+  }
+  function hintEligible() {
+    return !!ctx && media.matches && !!pointer && !pressed && !pending && !active &&
+      !document.hidden && !hasDrawn && hintCount < MAX_HINTS && safe(pointer.x, pointer.y) &&
+      !document.querySelector('.is-dragging');
+  }
+  function positionHint() {
+    if (!hint || !pointer) return;
+    const w = hint.offsetWidth, h = hint.offsetHeight;
+    const x = pointer.x + 18 + w <= innerWidth - 8 ? pointer.x + 18 : pointer.x - w - 18;
+    const y = pointer.y - h - 12 >= 8 ? pointer.y - h - 12 : pointer.y + 22;
+    hint.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + 'px';
+    hint.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + 'px';
+  }
+  function queueHint() {
+    if (hasDrawn || hintCount >= MAX_HINTS || hintTimer || hintVisible || !hintEligible()) return;
+    hintTimer = setTimeout(() => {
+      hintTimer = 0;
+      if (!hintEligible()) return;
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.id = 'portfolio-pencil-hint';
+        hint.textContent = 'Doodle & see what happens!';
+        hint.setAttribute('aria-hidden', 'true');
+        Object.assign(hint.style, {
+          position:'fixed', zIndex:'9997', pointerEvents:'none', userSelect:'none',
+          boxSizing:'border-box', maxWidth:'calc(100vw - 16px)',
+          padding:'7px 11px', borderRadius:'8px', whiteSpace:'nowrap',
+          background:'#e6f2e8', color:'#245237', border:'1px solid #b8d9bf',
+          boxShadow:'0 3px 12px rgba(0,0,0,.08)',
+          fontFamily:'inherit', fontSize:'12px', fontWeight:'600', lineHeight:'1.4',
+          opacity:'0', transition:'opacity 160ms ease'
+        });
+        document.body.append(hint);
+      }
+      positionHint();
+      hintVisible = true; hintCount++; nextHint = performance.now() + HINT_INTERVAL;
+      hint.style.opacity = '1';
+      hintOffTimer = setTimeout(() => { hideHint(); queueHint(); }, HINT_DURATION);
+    }, Math.max(HINT_DELAY, nextHint - performance.now()));
+  }
+
   function clearEffects() {
+    hideHint();
     trails = [];
     sparkles = [];
     resetDrawing();
@@ -84,6 +145,7 @@
     lastScrollX=window.scrollX; lastScrollY=window.scrollY;
     if (!media.matches) {
       canvas?.remove();
+      hint?.remove(); hint = null;
       canvas = null;
       ctx = null;
       return;
@@ -212,15 +274,15 @@
       maxX=Math.max(maxX,p.x); maxY=Math.max(maxY,p.y);
     }
     d.cx=(minX+maxX)/2; d.cy=(minY+maxY)/2;
-    d.phase='fall'; d.offset=0; d.vy=30; d.angle=0;
+    d.phase='fall'; d.offset=0; d.vy=FALL_START_SPEED; d.angle=0;
     d.spin=(Math.random()<.5?-1:1)*(.16+Math.random()*.22);
     d.last=now;
   }
 
   function advanceFall(d, now) {
-    const dt=Math.min(.04,Math.max(0,(now-d.last)/1000));
+    const dt=Math.max(0,(now-d.last)/1000);
     d.last=now;
-    d.vy+=GRAVITY*dt; d.offset+=d.vy*dt;
+    d.offset+=d.vy*dt+.5*GRAVITY*dt*dt; d.vy+=GRAVITY*dt;
     d.angle=Math.max(-.28,Math.min(.28,d.angle+d.spin*dt));
     const sin=Math.sin(d.angle), cos=Math.cos(d.angle);
     let bottom=-Infinity;
@@ -262,7 +324,7 @@
         vy:y>floor-55?-(100+Math.random()*260):-(40+Math.random()*120),
         angle:Math.atan2(b.y-a.y,b.x-a.x)+d.angle,
         spin:(Math.random()-.5)*15,size:2+Math.random()*7,
-        width:1+Math.random()*1.4,born:now,last:now,life:650+Math.random()*500});
+        width:1+Math.random()*1.4,born:now,last:now,life:500+Math.random()*350});
     }
     if (fragments.length>MAX_FRAGMENTS) fragments=fragments.slice(-MAX_FRAGMENTS);
   }
@@ -272,7 +334,7 @@
     const floor=innerHeight-FLOOR_INSET;
     for (const f of fragments) {
       const dt=Math.min(.04,Math.max(0,(now-f.last)/1000)); f.last=now;
-      f.vy+=GRAVITY*.55*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.angle+=f.spin*dt;
+      f.vy+=990*dt; f.x+=f.vx*dt; f.y+=f.vy*dt; f.angle+=f.spin*dt;
       if (f.y>floor) { f.y=floor; f.vy=-Math.abs(f.vy)*.38; f.vx*=.72; f.spin*=.7; }
       const alpha=.9*Math.pow(Math.max(0,1-(now-f.born)/f.life),.75);
       ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.angle);
@@ -340,6 +402,10 @@
   window.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || !media.matches || !ctx) return;
     pointer = { x:e.clientX, y:e.clientY };
+    if (hintVisible) {
+      if (!pressed && safe(pointer.x,pointer.y) && !document.querySelector('.is-dragging')) positionHint();
+      else hideHint();
+    } else if (!pressed && !hasDrawn && hintCount < MAX_HINTS) queueHint();
     if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
     if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
       if (window.getSelection()?.toString() || document.querySelector('.is-dragging')) { pending=null; return; }
@@ -353,6 +419,7 @@
       const points=[{x:pending.x,y:pending.y}];
       d.strokes.push(points); d.pointCount++;
       active={id:pending.id,points,drawing:d}; pending=null;
+      hasDrawn=true; hideHint();
       trails=[];
     }
     if(!pressed) {
@@ -371,7 +438,7 @@
   }, {passive:true});
   window.addEventListener('pointerdown', e => {
     if(e.pointerType!=='mouse'||e.button!==0||!ctx||!media.matches)return;
-    pressed=true; pending=null; trails=[];
+    pressed=true; pending=null; trails=[]; hideHint();
     if(canStart(e)&&!e.defaultPrevented) pending={id:e.pointerId,x:e.clientX,y:e.clientY};
     schedule();
   }, {passive:true});
@@ -383,7 +450,7 @@
     const dy = window.scrollY - lastScrollY;
     lastScrollX = window.scrollX;
     lastScrollY = window.scrollY;
-    resetDrawing();
+    onDrawingScroll();
     addScrollTrail(dx, dy);
     schedule();
   }, { passive: true });
@@ -400,11 +467,15 @@
     if(!(el instanceof Element) || el===document.scrollingElement)return;
     const old=scrollPositions.get(el), current={x:el.scrollLeft,y:el.scrollTop};
     scrollPositions.set(el,current);
-    resetDrawing();
+    onDrawingScroll();
     if(old && pointer && el.contains(document.elementFromPoint(pointer.x,pointer.y))) addScrollTrail(current.x-old.x,current.y-old.y);
     schedule();
   }, {capture:true,passive:true});
-  document.documentElement.addEventListener('pointerleave', () => { pointer = null; pressed = false; clearEffects(); });
+  document.documentElement.addEventListener('pointerleave', () => {
+    pointer = null; pressed = false; hideHint();
+    if (active || pending) finish(null,true);
+    trails=[]; schedule();
+  });
   window.addEventListener('blur', () => { pointer = null; pressed = false; clearEffects(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { pointer = null; pressed = false; clearEffects(); } });
   window.addEventListener('resize', resize, { passive: true });
