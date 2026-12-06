@@ -67,19 +67,20 @@
     #work .project-row-link:hover .project-row-arrow { transform: translate(2px, -2px); }
   }
 }
-/* Mobile keeps a four-column list; the entire row is a tap target. */
+/* Mobile: text-only editorial list; the entire row remains a tap target. */
 @media (max-width: 600px) {
-  #work .project-row-link { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 27%) 32px; gap: 9px; padding: 20px 0; min-height: 100px; }
-  #work .project-list-item .project-meta { font-size: .59rem; letter-spacing: .045em; }
-  #work .project-list-item .project-content h3 { font-size: clamp(1.1rem, 4.9vw, 1.65rem); margin-top: 4px; }
-  #work .project-list-item .project-content p { font-size: .75rem; margin-top: 5px; }
-  #work .project-row-arrow { width: 32px; }
-  #work .project-row-arrow svg { width: 15px; height: 15px; }
+  #work .project-row-link { grid-template-columns: 22px minmax(0, 1fr) 40px; gap: 12px; padding: 16px 0; min-height: 0; }
+  #work .project-list-item .project-image { display: none; }
+  #work .project-list-item .project-meta { font-size: .65rem; letter-spacing: .045em; }
+  #work .project-list-item .project-content h3 { font-size: clamp(1.25rem, 4.9vw, 1.65rem); margin-top: 4px; }
+  #work .project-list-item .project-content p { font-size: .875rem; margin-top: 5px; }
+  #work .project-row-arrow { width: 40px; }
+  #work .project-row-arrow svg { width: 17px; height: 17px; }
 }
 @media (max-width: 360px) {
-  #work .project-row-link { grid-template-columns: 18px minmax(0, 1fr) minmax(0, 25%) 28px; gap: 7px; }
-  #work .project-row-arrow { width: 28px; }
-  #work .project-list-item .project-content h3 { font-size: 1.05rem; }
+  #work .project-row-link { grid-template-columns: 18px minmax(0, 1fr) 36px; gap: 9px; }
+  #work .project-row-arrow { width: 36px; }
+  #work .project-list-item .project-content h3 { font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #work .project-list > .project-list-item, #work .project-list-item .project-content h3,
