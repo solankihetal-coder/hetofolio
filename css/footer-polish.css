@@ -51,10 +51,12 @@ body.home-paper > .site-footer > .footer-watermark {
   position: absolute;
   z-index: 0;
   left: 50%;
-  bottom: 8px;
+  bottom: 0;
   transform: translateX(-50%);
   font-size: clamp(7rem, 42vw, 28rem);
-  line-height: .85;
+  line-height: .68;
+  /* Clip only at the footer baseline, not above the footer. */
+  clip-path: inset(-100% -100% 0);
   color: #fff;
   opacity: .06;
   white-space: nowrap;
@@ -66,4 +68,13 @@ body.home-paper > .site-footer > .footer-top { justify-content: center; align-it
 body.home-paper > .site-footer .footer-socials { justify-content: center; }
 @media (max-width: 640px) {
   body.home-paper > .site-footer > .footer-bottom { align-items: center; text-align: center; }
+}
+
+/* Trim the font’s descender space on supporting browsers. */
+@supports (text-box-trim: trim-end) and (text-box-edge: cap alphabetic) {
+  body.home-paper > .site-footer > .footer-watermark {
+    line-height: 1;
+    text-box-trim: trim-end;
+    text-box-edge: cap alphabetic;
+  }
 }
