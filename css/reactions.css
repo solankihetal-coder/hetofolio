@@ -1,14 +1,13 @@
-/* V90 — open feedback desk; scoped to the existing V86 markup.
-   V89 reaction submission and viewport particle animation remain unchanged. */
+/* Reactions-only section: original ink icons, reply paper and celebration. */
 #portfolio-reactions {
-  padding: clamp(48px, 7vw, 88px) 0;
+  padding: clamp(40px, 5vw, 72px) 0;
   color: #171717;
 }
 #portfolio-reactions .reaction-card {
-  max-width: 760px;
+  max-width: 680px;
   margin-inline: auto;
-  padding: 0 clamp(4px, 2vw, 20px);
-  text-align: left;
+  padding: 0;
+  text-align: center;
   background: none;
   border: 0;
   box-shadow: none;
@@ -27,7 +26,7 @@
   font-size: clamp(2.4rem, 6vw, 4rem);
   line-height: 1.02;
   letter-spacing: -.055em;
-  margin: 10px 0 12px;
+  margin: 12px 0 0;
 }
 #portfolio-reactions h2 em {
   font-family: 'Instrument Serif', 'Playfair Display', serif;
@@ -35,10 +34,6 @@
   font-style: italic;
   color: #28753c;
   letter-spacing: -.035em;
-}
-#portfolio-reactions .reaction-sub {
-  font: 400 clamp(.9rem, 2vw, 1.05rem)/1.55 'DM Sans', sans-serif;
-  color: #55534e;
 }
 #portfolio-reactions .reaction-options {
   position: relative;
@@ -49,8 +44,8 @@
   gap: clamp(4px, 2vw, 18px);
   width: fit-content;
   max-width: 100%;
-  margin: 42px auto 0;
-  padding: 30px 0 12px;
+  margin: 30px auto 0;
+  padding: 30px 0 8px;
 }
 #portfolio-reactions .reaction-options::before {
   content: 'Pick your mood!';
@@ -120,10 +115,10 @@
   position:relative;
   display:grid;
   place-items:center;
-  width:min(100%, 340px);
-  min-height:126px;
-  margin:27px auto 32px;
-  padding:26px 22px 20px;
+  width:min(92%, 360px);
+  min-height:104px;
+  margin:22px auto 16px;
+  padding:18px 26px;
   background:#eee7f5;
   border:0;
   border-radius:1px;
@@ -137,10 +132,10 @@
 #portfolio-reactions .reaction-status::before {
   content:'';
   position:absolute;
-  width:82px;
-  height:23px;
-  top:-11px;
-  left:calc(50% - 41px);
+  width:68px;
+  height:19px;
+  top:-9px;
+  left:calc(50% - 34px);
   background:#b8cea1b8;
   transform:rotate(5deg);
   clip-path:polygon(2% 0,100% 3%,97% 100%,0 96%,3% 75%,0 50%,3% 25%);
@@ -157,173 +152,34 @@
 }
 #portfolio-reactions .reaction-status.has-reaction { color:#245e32; animation:portfolioReplyIn .45s cubic-bezier(.22,1,.36,1) both; }
 @keyframes portfolioReplyIn { from{transform:translateY(-9px) rotate(-4deg);opacity:.65} to{transform:translateY(0) rotate(-2deg);opacity:1} }
-#portfolio-reactions .reaction-feedback {
-  display:table;
-  margin:0 auto;
-  padding:4px 0;
-  color:#3d393e;
-  font:500 .86rem/1.5 'DM Sans',sans-serif;
-  text-align:center;
-  text-decoration:underline;
-  text-underline-offset:4px;
-  border:0;
-  background:none;
-}
-#portfolio-reactions .reaction-feedback:hover {color:#245e32;}
 #portfolio-reactions .reaction-privacy {text-align:center;font:400 .72rem/1.5 'DM Sans',sans-serif;color:#655d6c;margin:13px auto 0;max-width:420px;}
 .portfolio-reaction-particle {position:fixed;z-index:2147483000;pointer-events:none;user-select:none;line-height:1;transform:translate(-50%,-50%);}
 @media(max-width:480px) {
-  #portfolio-reactions .reaction-options {gap:3px;margin-top:32px;}
+  #portfolio-reactions .reaction-options {gap:3px;margin-top:25px;}
   #portfolio-reactions .reaction-button {width:44px;height:48px;font-size:1.65rem;}
-  #portfolio-reactions .reaction-status {width:min(94%,300px);min-height:115px;}
+  #portfolio-reactions .reaction-status {width:min(92%,320px);min-height:96px;padding:16px 22px;}
 }
 @media(prefers-reduced-motion:reduce) {
   #portfolio-reactions .reaction-button,#portfolio-reactions .reaction-button span,#portfolio-reactions .reaction-status {animation:none!important;transition:none!important;}
   .portfolio-reaction-particle {display:none!important;}
 }
 
-/* V91 — optional private note, scoped to feedback desk */
-#portfolio-reactions .reaction-note-form[hidden] {display:none;}
-#portfolio-reactions .reaction-note-form {max-width:540px;margin:44px auto 0;padding-top:25px;border-top:1px solid #d9d7ce;}
-#portfolio-reactions .reaction-note-form h3 {font:700 1.5rem/1.2 'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.035em;margin:0 0 14px;}
-/* A single, accessible message composer. */
-#portfolio-reactions .reaction-composer {box-sizing:border-box;min-width:0;width:100%;padding:12px 14px;background:#fffefa;border:1px solid #d9d7ce;border-radius:20px;box-shadow:0 3px 12px #17171705;}
-#portfolio-reactions .reaction-composer:focus-within {border-color:#9aba9e;}
-#portfolio-reactions #portfolio-note {display:block;box-sizing:border-box;width:100%;min-width:0;min-height:72px;max-height:180px;resize:vertical;border:0;border-radius:8px;background:transparent;color:#171717;padding:8px 4px;font:400 16px/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions #portfolio-note::placeholder,#portfolio-reactions #note-contact::placeholder {color:#69665f;opacity:1;}
-#portfolio-reactions .reaction-composer-toolbar {display:flex;align-items:center;gap:10px;min-width:0;border-top:1px solid #e5e5dd;padding-top:10px;}
-#portfolio-reactions .reaction-connect-toggle {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:6px 12px;border:1px solid #dce7d9;border-radius:999px;background:#f0f4ed;color:#327342;font:600 .85rem/1.2 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;}
-#portfolio-reactions .reaction-connect-toggle svg {flex:none;}
-#portfolio-reactions .reaction-connect-toggle[aria-expanded=true] {background:#d9eadb;border-color:#86b591;}
-#portfolio-reactions .reaction-connect-toggle[aria-expanded=false] :is(.connect-check,.connect-remove),#portfolio-reactions .reaction-connect-toggle[aria-expanded=true] .connect-plus {display:none;}
-#portfolio-reactions .reaction-connect-toggle:disabled {cursor:wait;opacity:.65;}
-#portfolio-reactions #note-count {margin-left:auto;flex:none;color:#655d6c;font:400 .75rem/1.5 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;}
-#portfolio-reactions .reaction-note-send {display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:#141414;color:white;cursor:pointer;transition:transform .2s,background .2s;}
-#portfolio-reactions .reaction-note-send:not(:disabled):hover {transform:translateY(-2px);background:#292929;}
-#portfolio-reactions .reaction-note-send:disabled {background:#e1e4dc;color:#596255;cursor:default;}
-#portfolio-reactions :is(#portfolio-note,#note-contact,#note-connect,.reaction-note-send,.reaction-privacy-details summary):focus-visible {outline:2px solid #28753c;outline-offset:2px;}
-#portfolio-reactions .reaction-note-status {margin-top:8px;color:#28753c;font:500 .85rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions .reaction-note-status[data-error=true] {color:#a12c35;}
-#portfolio-reactions .reaction-note-status.is-success {animation:note-success-out 4s linear both;}
-@keyframes note-success-out {0%,90%{opacity:1}100%{opacity:0}}
-#portfolio-reactions .reaction-privacy-wrap {display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:12px auto 0;max-width:540px;}
+
+/* A small privacy disclosure, with no separate feedback form. */
+#portfolio-reactions .reaction-privacy-wrap {
+  display:flex; justify-content:center; align-items:center; gap:5px;
+  flex-wrap:wrap; margin:0 auto; max-width:100%;
+}
 #portfolio-reactions .reaction-privacy {margin:0;}
 #portfolio-reactions .reaction-privacy-details {position:relative;font:400 .8rem/1.5 'DM Sans',sans-serif;color:#51495a;}
 #portfolio-reactions .reaction-privacy-details summary {cursor:pointer;list-style:none;display:grid;place-items:center;min-width:32px;min-height:32px;font-size:1.05rem;}
 #portfolio-reactions .reaction-privacy-details summary::-webkit-details-marker {display:none;}
-#portfolio-reactions .reaction-privacy-details p {position:absolute;z-index:5;bottom:100%;right:0;width:min(280px,70vw);padding:12px;background:#fffdf8;border:1px solid #deddd8;border-radius:10px;box-shadow:0 6px 20px #0002;}
-@media(max-width:480px){#portfolio-reactions .reaction-note-form{margin-top:32px;}#portfolio-reactions #portfolio-note{font-size:16px;}}
-@media(prefers-reduced-motion:reduce){#portfolio-reactions .reaction-note-send{transition:none;}}
+#portfolio-reactions .reaction-privacy-details summary:focus-visible {outline:2px solid #28753c;outline-offset:2px;}
+#portfolio-reactions .reaction-privacy-details p {position:absolute;z-index:5;bottom:100%;right:0;width:min(240px,65vw);padding:12px;background:#fffdf8;border:1px solid #deddd8;border-radius:4px;box-shadow:0 6px 20px #0002;text-align:left;}
 
-/* Anti-spam cooldown is only shown if another draft is being written. */
-#portfolio-reactions .reaction-note-cooldown[hidden] {display:none;}
-#portfolio-reactions .reaction-note-cooldown {margin-top:6px;color:#655d6c;font:400 .8rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions .reaction-note-status:empty {min-height:0;margin:0;}
-
-/* V94 — compact reply paper and desktop feedback desk.
-   Existing mobile layout, markup, submission and cooldown remain intact. */
-#portfolio-reactions .reaction-status {
-  min-height: 0;
-  height: auto;
-  padding: 18px 24px 16px;
-  margin: 25px auto 28px;
-  align-self: center;
-}
-#portfolio-reactions .reaction-status::before {
-  width: 68px;
-  height: 19px;
-  top: -9px;
-  left: calc(50% - 34px);
-}
-#portfolio-reactions .reaction-status::after {
-  top: 5px;
-  right: 9px;
-  font-size: 1rem;
-}
-@media (max-width: 480px) {
-  #portfolio-reactions .reaction-status { padding: 16px 22px; }
-}
-@media (min-width: 900px) {
-  #portfolio-reactions .reaction-card {
-    max-width: 100%;
-    padding-inline: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto auto minmax(104px, auto) auto;
-    column-gap: clamp(28px, 4vw, 56px);
-  }
-  #portfolio-reactions .reaction-kicker { grid-column: 1 / -1; grid-row: 1; }
-  #portfolio-reactions h2 { grid-column: 1 / -1; grid-row: 2; margin-bottom: 28px; }
-  #portfolio-reactions .reaction-options {
-    grid-column: 1;
-    grid-row: 3;
-    margin: 0 auto;
-    gap: clamp(3px, 1vw, 12px);
-    flex-wrap: nowrap;
-    padding: 30px 0 10px;
-  }
-  #portfolio-reactions .reaction-button {
-    width: clamp(44px, 5vw, 60px);
-    height: clamp(44px, 5vw, 60px);
-    font-size: clamp(1.75rem, 3vw, 2.35rem);
-  }
-  #portfolio-reactions .reaction-status {
-    grid-column: 1;
-    grid-row: 4;
-    margin: 18px auto;
-    width: min(100%, 340px);
-    justify-self: center;
-    align-self: center;
-  }
-  #portfolio-reactions .reaction-note-form:not([hidden]) {
-    grid-column: 2;
-    grid-row: 3 / 5;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-self: stretch;
-    min-width: 0;
-    max-width: none;
-    width: 100%;
-    margin: 0;
-    padding: 16px 0 16px clamp(24px, 3vw, 44px);
-    border-top: 0;
-    border-left: 1px solid #d9d7ce;
-  }
-  #portfolio-reactions .reaction-privacy-wrap {
-    grid-column: 1 / -1;
-    grid-row: 5;
-    margin: 28px auto 0;
-  }
-  #portfolio-reactions .reaction-card > noscript { grid-column: 1 / -1; }
-}
-
-/* Reversible opt-in inside the composer. */
-#portfolio-reactions #note-contact-panel[hidden] {display:none!important;}
-#portfolio-reactions #note-contact-panel {padding:10px 4px 12px;border-top:1px solid #e5e5dd;animation:note-contact-in .18s ease-out;}
-#portfolio-reactions .reaction-contact-field {display:flex;align-items:center;gap:8px;min-width:0;color:#327342;}
-#portfolio-reactions .reaction-contact-field svg {flex:none;}
-#portfolio-reactions #note-contact {display:block;box-sizing:border-box;width:100%;min-width:0;border:1px solid #cfcdc4;border-radius:12px;background:transparent;color:#222;padding:9px 12px;font:400 16px/1.4 'DM Sans',sans-serif;}
-#portfolio-reactions #note-contact[aria-invalid=true] {border-color:#a12c35;}
-#portfolio-reactions #note-contact-help {margin:6px 0 0;color:#655d6c;font:400 .76rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions #note-contact-help[data-error=true] {color:#a12c35;}
-@keyframes note-contact-in {from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:380px) {
-  #portfolio-reactions .reaction-composer {padding:10px;}
-  #portfolio-reactions .reaction-composer-toolbar {gap:6px;}
-  #portfolio-reactions .reaction-connect-toggle {padding-inline:8px;font-size:.78rem;gap:4px;}
-}
-@media(prefers-reduced-motion:reduce) {
-  #portfolio-reactions #note-contact-panel,#portfolio-reactions .reaction-note-status.is-success {animation:none;}
-  #portfolio-reactions .reaction-note-send {transition:none;}
-}
-
-/* v104: SVG artwork only; retain existing button layout and animations. */
-#portfolio-reactions .reaction-button .reaction-doodle {
-  display: block; width: 1.25em; height: 1.25em; max-width: none;
-  object-fit: contain; pointer-events: none; user-select: none;
-}
+/* Original SVG artwork, including particles. */
+#portfolio-reactions .reaction-button .reaction-doodle,
 .portfolio-reaction-particle .reaction-doodle {
-  display: block; width: 1.25em; height: 1.25em; max-width: none;
-  object-fit: contain; pointer-events: none; user-select: none;
+  display:block; width:1.25em; height:1.25em; max-width:none;
+  object-fit:contain; pointer-events:none; user-select:none;
 }
