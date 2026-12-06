@@ -70,7 +70,6 @@
 <link rel="stylesheet" href="css/connect-dock.css">
 <link rel="stylesheet" href="css/beyond-design.css">
 <link rel="stylesheet" href="css/reactions.css">
-<link rel="stylesheet" href="css/feedback-game.css">
 <link rel="stylesheet" href="css/project-list.css">
 </head>
 
@@ -881,11 +880,26 @@
           <p class="reaction-status" role="status" aria-live="polite">Drop a reaction. No essays required.</p>
           <form class="reaction-note-form" id="portfolio-note-form" hidden>
             <h3 id="portfolio-note-heading">Leave a note.</h3>
-            <div class="reaction-note-row">
-              <input id="portfolio-note" name="message" type="text" maxlength="150" required placeholder="Your thoughts..." aria-labelledby="portfolio-note-heading" aria-describedby="note-optional note-count" autocomplete="off">
-              <button type="submit" class="reaction-note-send" aria-label="Send feedback" disabled><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+            <div class="reaction-composer">
+              <textarea id="portfolio-note" name="message" rows="2" maxlength="150" required placeholder="What's on your mind?" aria-labelledby="portfolio-note-heading" aria-describedby="note-count" autocomplete="off"></textarea>
+              <div id="note-contact-panel" hidden>
+                <div class="reaction-contact-field">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                  <input id="note-contact" type="text" maxlength="254" placeholder="Email or LinkedIn URL" aria-label="Email or LinkedIn profile URL" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="note-contact-help" disabled>
+                </div>
+                <p id="note-contact-help">Shared privately, just for a reply.</p>
+              </div>
+              <div class="reaction-composer-toolbar">
+                <button type="button" id="note-connect" aria-expanded="false" aria-controls="note-contact-panel" class="reaction-connect-toggle">
+                  <svg class="connect-plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <svg class="connect-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                  <span>Let's connect</span>
+                  <svg class="connect-remove" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+                <span id="note-count">0/150</span>
+                <button type="submit" class="reaction-note-send" aria-label="Send feedback" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg></button>
+              </div>
             </div>
-            <div class="reaction-note-meta"><span id="note-optional">Optional</span><span id="note-count">0/150</span></div>
             <p class="reaction-note-status" role="status" aria-live="polite"></p>
           </form>
           <div class="reaction-privacy-wrap"><p class="reaction-privacy">No login. No names. Just your thoughts.</p>
@@ -953,7 +967,6 @@
   <p class="dock-copy-status" role="status" aria-live="polite"></p>
 </dialog>
 <script src="js/connect-dock.js" defer></script>
-<script src="js/feedback-game.js" defer></script>
 <script src="js/reactions.js" defer></script>
 <script src="js/hero-magnetic.js" defer></script>
 <script src="js/pencil-cursor.js" defer></script>

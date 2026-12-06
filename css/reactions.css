@@ -186,34 +186,38 @@
 #portfolio-reactions .reaction-note-form[hidden] {display:none;}
 #portfolio-reactions .reaction-note-form {max-width:540px;margin:44px auto 0;padding-top:25px;border-top:1px solid #d9d7ce;}
 #portfolio-reactions .reaction-note-form h3 {font:700 1.5rem/1.2 'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.035em;margin:0 0 14px;}
-#portfolio-reactions .reaction-note-form label {display:block;font:400 .95rem/1.5 'DM Sans',sans-serif;color:#55534e;margin-bottom:14px;}
-#portfolio-reactions .reaction-note-row {display:flex;align-items:center;gap:10px;}
-#portfolio-reactions #portfolio-note {flex:1;min-width:0;width:100%;min-height:48px;border:1px solid #cfcdc5;border-radius:28px;background:#fffdf8;color:#171717;padding:10px 16px;font:400 .92rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions #portfolio-note::placeholder {color:#69665f;}
-#portfolio-reactions .reaction-note-send {display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#28753c;color:white;cursor:pointer;transition:transform .2s,background .2s;}
-#portfolio-reactions .reaction-note-send:not(:disabled):hover {transform:translateY(-3px);background:#205c30;}
-#portfolio-reactions .reaction-note-send:disabled {background:#d9ddd5;color:#596255;cursor:default;}
-#portfolio-reactions :is(#portfolio-note,.reaction-note-send,.reaction-privacy-details summary):focus-visible {outline:2px solid #28753c;outline-offset:3px;}
-#portfolio-reactions .reaction-note-meta {display:flex;justify-content:space-between;gap:12px;margin:7px 6px 0;color:#655d6c;font:400 .73rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions .reaction-note-status {min-height:1.6em;margin-top:8px;color:#28753c;font:600 1.15rem/1.4 'Caveat',cursive;}
-#portfolio-reactions .reaction-note-status[data-error=true] {color:#a12c35;font:500 .85rem/1.5 'DM Sans',sans-serif;}
+/* A single, accessible message composer. */
+#portfolio-reactions .reaction-composer {box-sizing:border-box;min-width:0;width:100%;padding:12px 14px;background:#fffefa;border:1px solid #d9d7ce;border-radius:20px;box-shadow:0 3px 12px #17171705;}
+#portfolio-reactions .reaction-composer:focus-within {border-color:#9aba9e;}
+#portfolio-reactions #portfolio-note {display:block;box-sizing:border-box;width:100%;min-width:0;min-height:72px;max-height:180px;resize:vertical;border:0;border-radius:8px;background:transparent;color:#171717;padding:8px 4px;font:400 16px/1.5 'DM Sans',sans-serif;}
+#portfolio-reactions #portfolio-note::placeholder,#portfolio-reactions #note-contact::placeholder {color:#69665f;opacity:1;}
+#portfolio-reactions .reaction-composer-toolbar {display:flex;align-items:center;gap:10px;min-width:0;border-top:1px solid #e5e5dd;padding-top:10px;}
+#portfolio-reactions .reaction-connect-toggle {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:6px 12px;border:1px solid #dce7d9;border-radius:999px;background:#f0f4ed;color:#327342;font:600 .85rem/1.2 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;}
+#portfolio-reactions .reaction-connect-toggle svg {flex:none;}
+#portfolio-reactions .reaction-connect-toggle[aria-expanded=true] {background:#d9eadb;border-color:#86b591;}
+#portfolio-reactions .reaction-connect-toggle[aria-expanded=false] :is(.connect-check,.connect-remove),#portfolio-reactions .reaction-connect-toggle[aria-expanded=true] .connect-plus {display:none;}
+#portfolio-reactions .reaction-connect-toggle:disabled {cursor:wait;opacity:.65;}
+#portfolio-reactions #note-count {margin-left:auto;flex:none;color:#655d6c;font:400 .75rem/1.5 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;}
+#portfolio-reactions .reaction-note-send {display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:#141414;color:white;cursor:pointer;transition:transform .2s,background .2s;}
+#portfolio-reactions .reaction-note-send:not(:disabled):hover {transform:translateY(-2px);background:#292929;}
+#portfolio-reactions .reaction-note-send:disabled {background:#e1e4dc;color:#596255;cursor:default;}
+#portfolio-reactions :is(#portfolio-note,#note-contact,#note-connect,.reaction-note-send,.reaction-privacy-details summary):focus-visible {outline:2px solid #28753c;outline-offset:2px;}
+#portfolio-reactions .reaction-note-status {margin-top:8px;color:#28753c;font:500 .85rem/1.5 'DM Sans',sans-serif;}
+#portfolio-reactions .reaction-note-status[data-error=true] {color:#a12c35;}
+#portfolio-reactions .reaction-note-status.is-success {animation:note-success-out 4s linear both;}
+@keyframes note-success-out {0%,90%{opacity:1}100%{opacity:0}}
 #portfolio-reactions .reaction-privacy-wrap {display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin:12px auto 0;max-width:540px;}
 #portfolio-reactions .reaction-privacy {margin:0;}
 #portfolio-reactions .reaction-privacy-details {position:relative;font:400 .8rem/1.5 'DM Sans',sans-serif;color:#51495a;}
 #portfolio-reactions .reaction-privacy-details summary {cursor:pointer;list-style:none;display:grid;place-items:center;min-width:32px;min-height:32px;font-size:1.05rem;}
 #portfolio-reactions .reaction-privacy-details summary::-webkit-details-marker {display:none;}
 #portfolio-reactions .reaction-privacy-details p {position:absolute;z-index:5;bottom:100%;right:0;width:min(280px,70vw);padding:12px;background:#fffdf8;border:1px solid #deddd8;border-radius:10px;box-shadow:0 6px 20px #0002;}
-@media(max-width:480px){#portfolio-reactions .reaction-note-form{margin-top:32px;}#portfolio-reactions #portfolio-note{font-size:16px;padding-inline:12px;}}
+@media(max-width:480px){#portfolio-reactions .reaction-note-form{margin-top:32px;}#portfolio-reactions #portfolio-note{font-size:16px;}}
 @media(prefers-reduced-motion:reduce){#portfolio-reactions .reaction-note-send{transition:none;}}
 
-/* V92: friendly feedback cooldown, isolated from all other sections. */
+/* Anti-spam cooldown is only shown if another draft is being written. */
 #portfolio-reactions .reaction-note-cooldown[hidden] {display:none;}
-#portfolio-reactions .reaction-note-cooldown {margin-top:8px;color:#28753c;font:500 .85rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions .reaction-note-cooldown p {margin:0 0 8px;}
-#portfolio-reactions .reaction-note-cooldown progress {display:block;width:100%;height:5px;border:0;border-radius:999px;overflow:hidden;background:#deddd8;appearance:none;accent-color:#4fae62;}
-#portfolio-reactions .reaction-note-cooldown progress::-webkit-progress-bar {background:#deddd8;border-radius:999px;}
-#portfolio-reactions .reaction-note-cooldown progress::-webkit-progress-value {background:#4fae62;border-radius:999px;}
-#portfolio-reactions .reaction-note-cooldown progress::-moz-progress-bar {background:#4fae62;border-radius:999px;}
+#portfolio-reactions .reaction-note-cooldown {margin-top:6px;color:#655d6c;font:400 .8rem/1.5 'DM Sans',sans-serif;}
 #portfolio-reactions .reaction-note-status:empty {min-height:0;margin:0;}
 
 /* V94 — compact reply paper and desktop feedback desk.
@@ -294,17 +298,25 @@
   #portfolio-reactions .reaction-card > noscript { grid-column: 1 / -1; }
 }
 
-/* V97: optional connection details. Scoped to the existing feedback form. */
-#portfolio-reactions .reaction-connect {margin:12px 5px 0;min-width:0;}
-#portfolio-reactions .reaction-connect .reaction-connect-toggle {display:flex;align-items:center;gap:8px;min-height:36px;margin:0;cursor:pointer;font-size:.85rem;color:#327342;}
-#portfolio-reactions #note-connect {width:17px;height:17px;flex:none;accent-color:#327342;cursor:pointer;}
-#portfolio-reactions #note-contact-panel[hidden],#portfolio-reactions .reaction-connect-link[hidden] {display:none!important;}
-#portfolio-reactions #note-contact-panel {padding:10px 0 4px;}
-#portfolio-reactions #note-contact-panel label {margin:0 0 7px;color:#327342;font:600 1.15rem/1.4 'Caveat',cursive;}
-#portfolio-reactions #note-contact {display:block;box-sizing:border-box;width:100%;min-width:0;border:1px solid #cfcdc4;border-radius:22px;background:#fffdf8;color:#222;padding:11px 14px;font:400 16px/1.4 'DM Sans',sans-serif;}
-#portfolio-reactions #note-contact:focus-visible,#portfolio-reactions #note-connect:focus-visible,#portfolio-reactions .reaction-connect-link:focus-visible {outline:2px solid #327342;outline-offset:3px;}
-#portfolio-reactions #note-contact-help {margin:7px 4px 0;color:#655d6c;font:400 .76rem/1.5 'DM Sans',sans-serif;}
-#portfolio-reactions .reaction-connect-link {display:inline-block;align-self:flex-start;margin:7px 5px;color:#327342;font:600 .85rem/1.5 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;}
+/* Reversible opt-in inside the composer. */
+#portfolio-reactions #note-contact-panel[hidden] {display:none!important;}
+#portfolio-reactions #note-contact-panel {padding:10px 4px 12px;border-top:1px solid #e5e5dd;animation:note-contact-in .18s ease-out;}
+#portfolio-reactions .reaction-contact-field {display:flex;align-items:center;gap:8px;min-width:0;color:#327342;}
+#portfolio-reactions .reaction-contact-field svg {flex:none;}
+#portfolio-reactions #note-contact {display:block;box-sizing:border-box;width:100%;min-width:0;border:1px solid #cfcdc4;border-radius:12px;background:transparent;color:#222;padding:9px 12px;font:400 16px/1.4 'DM Sans',sans-serif;}
+#portfolio-reactions #note-contact[aria-invalid=true] {border-color:#a12c35;}
+#portfolio-reactions #note-contact-help {margin:6px 0 0;color:#655d6c;font:400 .76rem/1.5 'DM Sans',sans-serif;}
+#portfolio-reactions #note-contact-help[data-error=true] {color:#a12c35;}
+@keyframes note-contact-in {from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px) {
+  #portfolio-reactions .reaction-composer {padding:10px;}
+  #portfolio-reactions .reaction-composer-toolbar {gap:6px;}
+  #portfolio-reactions .reaction-connect-toggle {padding-inline:8px;font-size:.78rem;gap:4px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #portfolio-reactions #note-contact-panel,#portfolio-reactions .reaction-note-status.is-success {animation:none;}
+  #portfolio-reactions .reaction-note-send {transition:none;}
+}
 
 /* v104: SVG artwork only; retain existing button layout and animations. */
 #portfolio-reactions .reaction-button .reaction-doodle {

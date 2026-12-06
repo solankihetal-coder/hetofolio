@@ -94,23 +94,12 @@
     const send = form.querySelector('button[type=submit]');
     const count = form.querySelector('#note-count');
     const noteStatus = form.querySelector('.reaction-note-status');
-    // Opt-in contact details; no contact data is stored in the browser.
-    const connect = document.createElement('div');
-    connect.className = 'reaction-connect';
-    connect.innerHTML = `<label class="reaction-connect-toggle"><input type="checkbox" id="note-connect" aria-controls="note-contact-panel"> <span>Let's connect!</span></label>
-      <div id="note-contact-panel" hidden>
-        <label for="note-contact">Let's make it happen. ✳</label>
-        <input id="note-contact" type="text" maxlength="254" placeholder="Your email or LinkedIn profile" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="note-contact-help">
-        <p id="note-contact-help">Shared privately with me, only so I can reach out. Use an email or a full LinkedIn profile URL.</p>
-      </div>`;
-    form.querySelector('.reaction-note-meta').after(connect);
-    const optIn = connect.querySelector('#note-connect');
-    const panel = connect.querySelector('#note-contact-panel');
-    const contact = connect.querySelector('#note-contact');
-    const followUp = document.createElement('a');
-    followUp.className = 'reaction-connect-link';
-    followUp.href = '#contact'; followUp.textContent = "Let's connect ↗";
-    followUp.hidden = true; noteStatus.after(followUp);
+    // Explicit, reversible opt-in; contact details are never stored locally.
+    const optIn = form.querySelector('#note-connect');
+    const panel = form.querySelector('#note-contact-panel');
+    const contact = form.querySelector('#note-contact');
+    const contactHelp = form.querySelector('#note-contact-help');
+    let wantsContact = false;
     const privacyDetails = root.querySelector('.reaction-privacy-details p');
     if (configured) privacy.textContent = 'No login. Anonymous by default.';
     if (privacyDetails) privacyDetails.textContent = 'A random browser identifier remembers your reaction and helps limit repeat notes. Feedback is stored privately in Supabase and is not publicly displayed. Contact details are optional and used only to respond to your request. Please avoid sharing personal information in the note itself.';
@@ -120,12 +109,18 @@
       return /^https:\/\/(?:www\.)?linkedin\.com\/in\/[a-z0-9_%.-]+\/?$/i.test(value);
     }
     function syncContact() {
-      panel.hidden = !optIn.checked;
-      contact.disabled = !optIn.checked || noteBusy;
-      contact.required = optIn.checked;
+      panel.hidden = !wantsContact;
+      optIn.setAttribute('aria-expanded', String(wantsContact));
       optIn.disabled = noteBusy;
-      if (!optIn.checked) contact.value = '';
-      contact.setCustomValidity(optIn.checked && contact.value.trim() && !validContact(contact.value.trim()) ? 'Enter an email or full LinkedIn profile URL (without tracking parameters).' : '');
+      contact.disabled = !wantsContact || noteBusy;
+      contact.required = wantsContact;
+      if (!wantsContact) contact.value = '';
+      const invalid = wantsContact && !!contact.value.trim() && !validContact(contact.value.trim());
+      const error = 'Enter a valid email or full LinkedIn profile URL.';
+      contact.setCustomValidity(invalid ? error : '');
+      contact.setAttribute('aria-invalid', String(invalid));
+      contactHelp.textContent = invalid ? error : 'Shared privately, just for a reply.';
+      contactHelp.dataset.error = String(invalid);
     }
     let noteBusy = false;
     const cooldownKey = 'hetofolio-note-cooldown-v1:' + state.id;
@@ -133,31 +128,30 @@
     const duration = cooldownSeconds * 1000;
     let until = 0, ticker = null;
     try { until = Math.min(Date.now() + duration, Number(localStorage.getItem(cooldownKey)) || 0); } catch (_) {}
-    const cooldown = document.createElement('div');
+    // Preserve the existing anti-spam interval without the game or progress bar.
+    const cooldown = document.createElement('p');
     cooldown.className = 'reaction-note-cooldown'; cooldown.hidden = true;
-    const countdown = document.createElement('p');
-    const bar = document.createElement('progress');
-    bar.max = cooldownSeconds; bar.value = 0; bar.setAttribute('aria-label', 'Time elapsed before another note can be sent');
-    cooldown.append(countdown, bar); noteStatus.after(cooldown);
+    noteStatus.after(cooldown);
+    let messageTimer = null;
     function updateNote() {
       count.textContent = `${input.value.length}/150`;
       syncContact();
-      send.disabled = noteBusy || (optIn.checked && !validContact(contact.value.trim())) || !configured || Date.now() < until || !input.value.trim() || input.value.length > 150;
+      const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      const cooling = remaining > 0;
+      send.disabled = noteBusy || (wantsContact && !validContact(contact.value.trim())) || !configured || cooling || !input.value.trim() || input.value.length > 150;
+      cooldown.hidden = !cooling || !input.value.trim();
+      if (!cooldown.hidden) cooldown.textContent = `Send again in ${remaining}s.`;
     }
-    function noteMessage(text, error = false) {
+    function noteMessage(text, error = false, success = false) {
+      clearTimeout(messageTimer);
       noteStatus.textContent = text;
       noteStatus.dataset.error = String(error);
+      noteStatus.classList.toggle('is-success', success);
+      if (success) messageTimer = setTimeout(() => noteMessage(''), 4000);
     }
     function tick() {
-      const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-      cooldown.hidden = !remaining;
-      root.dispatchEvent(new CustomEvent("feedback:cooldown", { detail: { remaining } }));
-      if (remaining) {
-        countdown.textContent = `More thoughts? Give me ${remaining} second${remaining === 1 ? '' : 's'}. ♡`;
-        bar.value = cooldownSeconds - remaining;
-      } else if (ticker !== null) {
+      if (Date.now() >= until && ticker !== null) {
         clearInterval(ticker); ticker = null;
-        noteMessage('Ready for another little note. ♡');
       }
       updateNote();
     }
@@ -178,18 +172,27 @@
     form.hidden = false;
     updateNote();
     if (!configured) noteMessage('Written feedback is unavailable in preview mode.', true);
-    optIn.addEventListener('change', updateNote);
+    optIn.addEventListener('click', () => {
+      if (noteBusy) return;
+      wantsContact = !wantsContact;
+      updateNote();
+      if (wantsContact) contact.focus({preventScroll: true});
+    });
+    contact.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !noteBusy) {
+        event.preventDefault(); wantsContact = false; updateNote(); optIn.focus();
+      }
+    });
     contact.addEventListener('input', updateNote);
     input.addEventListener('input', () => { if (!noteBusy && Date.now() >= until) noteMessage(''); updateNote(); });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const message = input.value.trim();
-      const contactValue = optIn.checked ? contact.value.trim() : null;
-      if (optIn.checked && !validContact(contactValue)) return;
-      followUp.hidden = true;
+      const contactValue = wantsContact ? contact.value.trim() : null;
+      if (wantsContact && !validContact(contactValue)) return;
       if (noteBusy || !configured || Date.now() < until || !message || message.length > 150) return;
       noteBusy = true; input.readOnly = true; updateNote();
-      noteMessage('Sending your little note…');
+      noteMessage('Sending…');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
@@ -208,13 +211,11 @@
           throw new Error('Feedback request failed');
         }
         input.value = '';
-        optIn.checked = false; contact.value = '';
-        followUp.hidden = false;
-        noteMessage(contactValue ? 'Note received. Thanks for sharing your details! ♡' : 'A little note, a lot of appreciation. ♡');
+        wantsContact = false; contact.value = '';
+        noteMessage('Note sent. Thank you!', false, true);
         startCooldown();
-        root.dispatchEvent(new CustomEvent("feedback:saved"));
       } catch (_) {
-        noteMessage('Oops. Your words got lost in the pixels. Try again?', true);
+        noteMessage('Couldn’t send your note. Please try again.', true);
       } finally {
         clearTimeout(timer); noteBusy = false; input.readOnly = false; updateNote();
       }
