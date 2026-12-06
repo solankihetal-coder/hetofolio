@@ -55,8 +55,10 @@ body.home-paper > .site-footer > .footer-watermark {
   transform: translateX(-50%);
   font-size: clamp(7rem, 42vw, 28rem);
   line-height: .68;
-  /* Clip only at the footer baseline, not above the footer. */
-  clip-path: inset(-100% -100% 0);
+  /* Keep the baseline flush without extending the document scroll area. */
+  padding: .35em 0 0;
+  overflow: hidden;
+  overflow: clip;
   color: #fff;
   opacity: .06;
   white-space: nowrap;
