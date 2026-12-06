@@ -97,7 +97,7 @@
     // Opt-in contact details; no contact data is stored in the browser.
     const connect = document.createElement('div');
     connect.className = 'reaction-connect';
-    connect.innerHTML = `<label class="reaction-connect-toggle"><input type="checkbox" id="note-connect" aria-controls="note-contact-panel"> <span>Would love to connect with you!</span></label>
+    connect.innerHTML = `<label class="reaction-connect-toggle"><input type="checkbox" id="note-connect" aria-controls="note-contact-panel"> <span>Let's connect!</span></label>
       <div id="note-contact-panel" hidden>
         <label for="note-contact">Let's make it happen. ✳</label>
         <input id="note-contact" type="text" maxlength="254" placeholder="Your email or LinkedIn profile" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="note-contact-help">

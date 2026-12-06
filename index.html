@@ -328,9 +328,6 @@
         <div class="section-heading reveal">
           <p class="eyebrow">( THE RECEIPTS )</p>
           <h2>Less talk.<br><strong><em>More work.</em></strong></h2>
-          <p>
-            A little research, a lot of thinking, and some pixels to prove it.
-          </p>
         </div>
 
         <div class="project-grid project-list" id="project-grid">
@@ -427,15 +424,6 @@
 
         </div>
 
-        <aside class="work-experiments reveal" aria-label="Playground">
-          <p>Three interactive tools I built in college to practice logic.</p>
-          <a class="text-link" href="pages/projects/playground.html">Explore my college experiments <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
-        </aside>
-
-        <div class="work-footer reveal">
-          <p>Enough about my work.<br>Let's make yours.</p>
-          <a href="mailto:hetaljsolanki01@gmail.com" class="btn btn-outline">Start a Project <i class="fa-solid fa-arrow-right"></i></a>
-        </div>
       </div>
     </section>
 
@@ -711,7 +699,6 @@
             <article class="desk-paper">
               <p class="desk-kicker">01 / DESIGN &amp; PRODUCT</p>
               <h3>Things I do.</h3>
-              <p class="desk-aside">My bread &amp; butter.</p>
               <ul class="desk-checklist" aria-label="Design and product skills">
                 <li><span class="desk-check" aria-hidden="true">✓</span>UX Research</li>
                 <li><span class="desk-check" aria-hidden="true">✓</span>User Interviews</li>
@@ -732,7 +719,6 @@
                 <div class="desk-editor-body">
                   <p class="desk-kicker">02 / A LITTLE CODE</p>
                   <h3>Things I tinker with.</h3>
-                  <p class="desk-aside">The occasional side quest.</p>
                   <div class="desk-code" aria-label="HTML, CSS, JavaScript, Git and GitHub">
                     <div aria-hidden="true"><span class="desk-code-key">const</span> skills = [</div>
                     <ul><li>"HTML", "CSS",</li><li>"JavaScript", "Git &amp; GitHub"</li></ul>
@@ -743,7 +729,7 @@
             </div>
             <div class="desk-toolkit reveal reveal-delay-2">
               <p class="desk-kicker">03 / MY TOOLKIT</p>
-              <h3>Things I can't work without.</h3>
+              <h3>Tools I use.</h3>
               <ul class="desk-tools">
                 <li style="--tool-color:#a259ff"><i class="fa-brands fa-figma" aria-hidden="true"></i><span>Figma</span></li>
                 <li style="--tool-color:#9b7700"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>Miro</span></li>
@@ -796,7 +782,6 @@
       <div class="container">
         <header class="personal-intro">
           <div><p class="eyebrow">( A LITTLE LIFE OUTSIDE THE PIXELS )</p><h2>Beyond<span>Design</span></h2></div>
-          <p>There's more to me than Figma files.</p>
         </header>
         <div class="personal-drag-hint" id="personal-drag-hint" hidden>
           <span class="personal-unfold-copy">There's more to unfold. <span aria-hidden="true">&#8595;</span></span>
@@ -883,9 +868,8 @@
     <section id="portfolio-reactions" aria-labelledby="reaction-heading">
       <div class="container">
         <div class="reaction-card">
-          <p class="reaction-kicker eyebrow">( A LITTLE VALIDATION NEVER HURT )</p>
+          <p class="reaction-kicker eyebrow">( YOUR VERDICT )</p>
           <h2 id="reaction-heading">What's the <em>vibe?</em></h2>
-          <p class="reaction-sub">Be nice. My pixels have feelings too.</p>
           <div class="reaction-options" role="group" aria-label="React to the portfolio">
             <button type="button" class="reaction-button" data-reaction="love" aria-label="Love it" aria-pressed="false"><span aria-hidden="true">❤️</span></button>
             <button type="button" class="reaction-button" data-reaction="fire" aria-label="Fire" aria-pressed="false"><span aria-hidden="true">🔥</span></button>
@@ -896,13 +880,12 @@
           </div>
           <p class="reaction-status" role="status" aria-live="polite">Drop a reaction. No essays required.</p>
           <form class="reaction-note-form" id="portfolio-note-form" hidden>
-            <h3>Got more to say?</h3>
-            <label for="portfolio-note">Leave me a little note.</label>
+            <h3 id="portfolio-note-heading">Leave a note.</h3>
             <div class="reaction-note-row">
-              <input id="portfolio-note" name="message" type="text" maxlength="150" required placeholder="Compliments, critiques, hot takes..." aria-describedby="note-optional note-count" autocomplete="off">
+              <input id="portfolio-note" name="message" type="text" maxlength="150" required placeholder="Your thoughts..." aria-labelledby="portfolio-note-heading" aria-describedby="note-optional note-count" autocomplete="off">
               <button type="submit" class="reaction-note-send" aria-label="Send feedback" disabled><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
             </div>
-            <div class="reaction-note-meta"><span id="note-optional">Completely optional</span><span id="note-count">0/150</span></div>
+            <div class="reaction-note-meta"><span id="note-optional">Optional</span><span id="note-count">0/150</span></div>
             <p class="reaction-note-status" role="status" aria-live="polite"></p>
           </form>
           <div class="reaction-privacy-wrap"><p class="reaction-privacy">No login. No names. Just your thoughts.</p>
