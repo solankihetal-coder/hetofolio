@@ -43,3 +43,27 @@ body.home-paper > .site-footer .footer-bottom { padding-top: 14px; }
   body.home-paper > .site-footer .footer-socials { gap: 8px 12px; }
   body.home-paper > .site-footer .footer-bottom { gap: 6px; padding-top: 12px; }
 }
+
+
+/* Home only: decorative signature; no added height or interactive surface. */
+body.home-paper > .site-footer { position: relative; }
+body.home-paper > .site-footer > .footer-watermark {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  font-size: clamp(7rem, 42vw, 28rem);
+  line-height: .85;
+  color: #fff;
+  opacity: .06;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+body.home-paper > .site-footer > .footer-watermark > span { color: inherit; }
+body.home-paper > .site-footer > .footer-top { justify-content: center; align-items: center; }
+body.home-paper > .site-footer .footer-socials { justify-content: center; }
+@media (max-width: 640px) {
+  body.home-paper > .site-footer > .footer-bottom { align-items: center; text-align: center; }
+}
