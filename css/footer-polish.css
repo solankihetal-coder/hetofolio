@@ -28,26 +28,26 @@
  .site-footer .footer-socials { justify-content: flex-start; gap: 12px; }
 }
 
-/* Home only: one contact CTA, compact footer, safe clearance for the floating dock. */
-body.home-paper #contact.final-cta { padding: 56px 0 44px; }
-body.home-paper #contact .section-heading { margin-bottom: 0; }
-body.home-paper #contact h2 { margin-top: 14px; margin-bottom: 24px; }
-body.home-paper > .site-footer { padding-top: 20px; }
-body.home-paper > .site-footer .footer-top { align-items: center; gap: 20px; padding-bottom: 16px; }
-body.home-paper > .site-footer .footer-bottom { padding-top: 14px; }
+/* Shared portfolio: one contact CTA, compact footer, safe clearance for the floating dock. */
+body:is(.home-paper,.portfolio-inner-page) #contact.final-cta { padding: 56px 0 44px; }
+body:is(.home-paper,.portfolio-inner-page) #contact .section-heading { margin-bottom: 0; }
+body:is(.home-paper,.portfolio-inner-page) #contact h2 { margin-top: 14px; margin-bottom: 24px; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer { padding-top: 20px; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-top { align-items: center; gap: 20px; padding-bottom: 16px; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-bottom { padding-top: 14px; }
 @media (max-width: 640px) {
-  body.home-paper #contact.final-cta { padding: 40px 0 32px; }
-  body.home-paper #contact h2 { margin-bottom: 20px; }
-  body.home-paper > .site-footer { padding-top: 16px; }
-  body.home-paper > .site-footer .footer-top { align-items: flex-start; gap: 12px; padding-bottom: 12px; }
-  body.home-paper > .site-footer .footer-socials { gap: 8px 12px; }
-  body.home-paper > .site-footer .footer-bottom { gap: 6px; padding-top: 12px; }
+  body:is(.home-paper,.portfolio-inner-page) #contact.final-cta { padding: 40px 0 32px; }
+  body:is(.home-paper,.portfolio-inner-page) #contact h2 { margin-bottom: 20px; }
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer { padding-top: 16px; }
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-top { align-items: flex-start; gap: 12px; padding-bottom: 12px; }
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-socials { gap: 8px 12px; }
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-bottom { gap: 6px; padding-top: 12px; }
 }
 
 
-/* Home only: decorative signature; no added height or interactive surface. */
-body.home-paper > .site-footer { position: relative; }
-body.home-paper > .site-footer > .footer-watermark {
+/* Shared portfolio: decorative signature; no added height or interactive surface. */
+body:is(.home-paper,.portfolio-inner-page) > .site-footer { position: relative; isolation: isolate; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer > .footer-watermark {
   position: absolute;
   z-index: 0;
   left: 50%;
@@ -65,18 +65,23 @@ body.home-paper > .site-footer > .footer-watermark {
   pointer-events: none;
   user-select: none;
 }
-body.home-paper > .site-footer > .footer-watermark > span { color: inherit; }
-body.home-paper > .site-footer > .footer-top { justify-content: center; align-items: center; }
-body.home-paper > .site-footer .footer-socials { justify-content: center; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer > .footer-watermark > span { color: inherit; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer > .footer-top { justify-content: center; align-items: center; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer .footer-socials { justify-content: center; }
 @media (max-width: 640px) {
-  body.home-paper > .site-footer > .footer-bottom { align-items: center; text-align: center; }
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer > .footer-bottom { align-items: center; text-align: center; }
 }
 
 /* Trim the font’s descender space on supporting browsers. */
 @supports (text-box-trim: trim-end) and (text-box-edge: cap alphabetic) {
-  body.home-paper > .site-footer > .footer-watermark {
+  body:is(.home-paper,.portfolio-inner-page) > .site-footer > .footer-watermark {
     line-height: 1;
     text-box-trim: trim-end;
     text-box-edge: cap alphabetic;
   }
 }
+
+/* Inner pages use the same contact treatment, independent of case-study accents. */
+body.portfolio-inner-page #contact.final-cta .eyebrow { color: #4fae62; }
+body.portfolio-inner-page #contact.final-cta h2 { color: #fff; }
+body:is(.home-paper,.portfolio-inner-page) > .site-footer > :is(.footer-top,.footer-bottom) { position: relative; z-index: 1; }

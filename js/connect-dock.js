@@ -4,9 +4,8 @@
   if (!connect) return;
   const label = connect.querySelector('.dock-label');
   const dialogs = [...document.querySelectorAll('.dock-sheet')];
-  const inline = document.querySelector('.email-copy-row, .gallery-direct-email') || document.querySelector('.final-cta .dock-inline-contact');
-  const footer = document.querySelector('.site-footer');
-  const sections = [...document.querySelectorAll('main section[id]')];
+  const inline = document.querySelector('.final-cta .dock-inline-contact') || document.querySelector('.email-copy-row, .gallery-direct-email');
+  const sections = [...document.querySelectorAll('main section[id], #contact.final-cta')];
   let trigger = null, timer = null, frame = 0;
   let desired = label.textContent;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,8 +22,7 @@
     }
     const r = inline?.getBoundingClientRect();
     // Hide the floating contact action only when its in-page replacement is usable.
-    const f = footer?.getBoundingClientRect();
-    const visible = (r && r.top >= 0 && r.bottom <= innerHeight - 84 && r.width > 0) || (f && f.top < innerHeight * .65 && f.bottom > 0) || active?.id === "contact";
+    const visible = r && r.top >= 0 && r.bottom <= innerHeight - 84 && r.width > 0 && getComputedStyle(inline).visibility !== "hidden";
     if (visible && document.activeElement === connect) document.querySelector('.dock-menu').focus({preventScroll:true});
     connect.hidden = !!visible;
   }

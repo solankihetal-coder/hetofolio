@@ -1,8 +1,8 @@
 /* Doodle & Destroy: multi-stroke sketches, gravity, impact fragments, and the existing pencil effects. */
 (() => {
   'use strict';
-  if (!document.body.matches('.home-paper,.play-page,.gallery-pencil-page') || document.getElementById('portfolio-pencil-effects')) return;
-  const protectedAreas = '.gallery-item,.gallery-lightbox-page.is-open,.project-card,.play-card,.strip-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,.dock-nav,.dock-brand-header,#personal-layout,a[href],button,summary,[role="button"],[role="link"],[onclick],input,textarea,select,label,[contenteditable],[role="textbox"],iframe,video,[draggable="true"],[aria-disabled="true"],.personal-move-handle';
+  if (!document.body.matches('.home-paper,.play-page,.gallery-pencil-page,.portfolio-inner-page') || document.getElementById('portfolio-pencil-effects')) return;
+  const protectedAreas = '.gallery-item,.gallery-lightbox-page.is-open,.project-card,.play-card,.strip-card,.strip-preview,dialog,[role="dialog"],.hero-frame,nav,.dock-nav,.dock-brand-header,#personal-layout > figure,.reaction-note-form,.connect-dock,#page-loader,a[href],button,summary,[role="button"],[role="link"],[onclick],input,textarea,select,label,[contenteditable],[role="textbox"],iframe,video,[draggable="true"],[aria-disabled="true"],.personal-move-handle';
 
   const media = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-reduced-motion: no-preference)');
   const blocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],h1,h2,h3,h4,h5,h6,p,blockquote,figcaption,li,span,strong,em,small,code,pre,nav,iframe,video,img,svg,[aria-disabled="true"],.is-dragging,.personal-move-handle';
@@ -18,7 +18,7 @@
   const HOLD = 450, THRESHOLD = 6;
   const GRAVITY = 4200, FALL_START_SPEED = 400, FLOOR_INSET = 2;
   const MAX_DRAWINGS = 8, MAX_STROKES = 24, MAX_POINTS = 6000, MAX_FRAGMENTS = 360;
-  const drawBlocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],#personal-layout,.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
+  const drawBlocked = protectedAreas + ',a,button,input,textarea,select,label,summary,[role="button"],[role="textbox"],[contenteditable],[draggable="true"],.hero-frame,nav,iframe,video,img,canvas,svg,[tabindex],.is-dragging,.personal-move-handle';
   function canStart(e) {
     return e.target instanceof Element && !e.target.closest(drawBlocked) && safe(e.clientX,e.clientY);
   }
@@ -61,7 +61,9 @@
     const el = document.elementFromPoint(x, y);
     if (!el || el.closest(blocked)) return false;
     const caret = document.caretRangeFromPoint?.(x, y);
-    if (caret?.startContainer?.nodeType === Node.TEXT_NODE) {
+    // The caret API may snap to text in a nearby or underlying card. Only
+    // reject text belonging to the actual hit element, not empty board space.
+    if (caret?.startContainer?.nodeType === Node.TEXT_NODE && caret.startContainer.parentElement === el) {
       const r = document.createRange();
       r.selectNodeContents(caret.startContainer);
       if ([...r.getClientRects()].some(b => x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 4 && y <= b.bottom + 4)) {
@@ -97,7 +99,7 @@
     hint.textContent = 'Draw something. Trust me.';
     hint.setAttribute('aria-hidden', 'true');
     Object.assign(hint.style, {
-      position:'fixed', zIndex:'9997', pointerEvents:'none', userSelect:'none',
+      position:'fixed', zIndex:'1041', pointerEvents:'none', userSelect:'none',
       boxSizing:'border-box', maxWidth:'calc(100vw - 16px)',
       padding:'7px 11px', borderRadius:'8px', whiteSpace:'nowrap',
       background:'#e6f2e8', color:'#245237', border:'1px solid #b8d9bf',
@@ -131,7 +133,7 @@
         if (inHero(x,y) && hintFits(x,y,w,h)) { placeHint(x,y); hintFollowsPointer=true; return true; }
       }
     }
-    if (!allowFallback || !homeHint) return false;
+    if (!allowFallback) return false;
     // When the mouse has not moved (or is on a control), use a quiet hero background area.
     const top = heroVisible ? Math.max(8, hero.top+12) : 12;
     const bottom = Math.min(innerHeight-80-h, heroVisible ? hero.bottom-h-12 : innerHeight-80-h);
@@ -147,7 +149,6 @@
   }
   function queueHint() {
     if (!ctx || !media.matches || hasDrawn || hintCount >= MAX_HINTS || hintTimer || hintVisible || document.hidden || !document.hasFocus()) return;
-    if (!homeHint && !pointer) return;
     // Start the 1.5s countdown after the real loading overlay has gone away.
     if (document.getElementById('page-loader')) {
       hintTimer = setTimeout(() => { hintTimer=0; queueHint(); }, 150);
@@ -254,7 +255,7 @@
 
     // Clip decorative effects out of cards, controls and other protected areas.
     ctx.save();
-    for (const card of document.querySelectorAll(protectedAreas)) {
+    if (trails.length || sparkles.length) for (const card of document.querySelectorAll(protectedAreas)) {
       if (card.parentElement?.closest(protectedAreas)) continue;
       const r = card.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
@@ -295,6 +296,11 @@
       drawSparkle(x, y, size, rotation, alpha, Math.max(1.1, 1.7 - age * 0.4));
     }
 
+    // Only cursor trails and click sparkles are clipped around interactive surfaces.
+    // A finished sketch and its impact fragments travel above the page content;
+    // clipping these to card rectangles made them disappear during the fall.
+    ctx.restore();
+
     // The sketch is a single rigid body, including all its separate pen strokes.
     for (const d of drawings) {
       if (d.phase === 'ink' && d.released !== null && now - d.released >= HOLD && !pending) detach(d, now);
@@ -313,7 +319,6 @@
     }
     drawings = drawings.filter(d => d.phase !== 'shattered');
     paintFragments(now);
-    ctx.restore();
     if (trails.length || sparkles.length || fragments.length || drawings.some(d => d.released !== null)) schedule();
   }
 
@@ -465,7 +470,7 @@
     } else if (!pressed && !hasDrawn && hintCount < MAX_HINTS) queueHint();
     if ((pending || active) && !(e.buttons & 1)) { finish(e,true); pressed=false; return; }
     if (pending && pending.id === e.pointerId && Math.hypot(pointer.x-pending.x,pointer.y-pending.y)>=THRESHOLD) {
-      if (window.getSelection()?.toString() || document.querySelector('.is-dragging')) { pending=null; return; }
+      if (document.querySelector('.is-dragging')) { pending=null; return; }
       const now=performance.now();
       let d=drawings[drawings.length-1];
       if (!d || d.phase!=='ink' || d.released===null || now-d.released>HOLD || d.strokes.length>=MAX_STROKES || d.pointCount>=MAX_POINTS) {
@@ -496,9 +501,14 @@
   window.addEventListener('pointerdown', e => {
     if(e.pointerType!=='mouse'||e.button!==0||!ctx||!media.matches)return;
     pressed=true; pending=null; trails=[]; hideHint();
-    if(canStart(e)&&!e.defaultPrevented) pending={id:e.pointerId,x:e.clientX,y:e.clientY};
+    if (canStart(e) && !e.defaultPrevented) {
+      // Only claim a mouse gesture that starts on drawable, non-interactive paper.
+      // This prevents the native text-selection drag without affecting text or controls.
+      if (e.cancelable) e.preventDefault();
+      pending = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    }
     schedule();
-  }, {passive:true});
+  }, {passive:false});
   window.addEventListener('pointerup', e=>{if(e.pointerType==='mouse'&&e.button===0){finish(e);pressed=false;trails=[];queueHint();}}, {passive:true});
   window.addEventListener('pointercancel', e=>{finish(e,true);pressed=false;pointer=null;queueHint();}, {passive:true});
 

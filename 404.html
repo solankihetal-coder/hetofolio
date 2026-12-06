@@ -21,8 +21,9 @@
 <link rel="stylesheet" href="css/portfolio-motion.css">
 <link rel="stylesheet" href="css/footer-polish.css">
 <link rel="stylesheet" href="css/connect-dock.css">
+<link rel="stylesheet" href="css/pencil-cursor.css">
 </head>
-<body>
+<body class="portfolio-inner-page">
 <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="dock-brand-header"><div class="container"><a class="dock-brand" href="index.html#home" aria-label="Hetal Solanki home"><img src="assets/images/logo/hetal-logo-all-black.svg" alt="Hetal Solanki logo" width="58" height="42"></a></div></header>
   <main id="main-content" class="error-page">
@@ -32,21 +33,24 @@
     <p>The page you're looking for doesn't exist here. Let's get you back to the portfolio.</p>
     <a class="btn btn-dark" href="index.html">Back home <i class="fa-solid fa-arrow-right"></i></a>
   </main>
-<footer class="site-footer">
-    <div class="container footer-top">
-      <div>
-        <a class="footer-brand" href="index.html#home">Hetal Solanki.</a>
-        <p>Product Designer · Digital Creative</p>
+<section class="final-cta" id="contact">
+      <div class="container final-cta-inner">
+        <div class="section-heading">
+          <p class="eyebrow">( YOUR IDEA COULD BE NEXT )</p>
+          <h2>Let's make it <em>real.</em></h2>
+          <button type="button" class="btn btn-light dock-inline-contact" data-dock-open="contact" aria-haspopup="dialog" aria-controls="dock-contact-dialog" aria-expanded="false">Contact me <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </div>
       </div>
-
+    </section>
+<footer class="site-footer">
+    <span class="dock-wordmark footer-watermark" aria-hidden="true">hetal<span>.</span></span>
+    <div class="container footer-top">
       <div class="footer-socials">
-
         <a href="https://github.com/solankihetal-coder" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
         <a href="https://www.linkedin.com/in/hetal-solanki22" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
         <a href="https://www.behance.net/hetalsolanki11" target="_blank" rel="noopener noreferrer" aria-label="Behance"><i class="fa-brands fa-behance"></i></a>
         <a href="https://www.figma.com/@hetalsolanki" target="_blank" rel="noopener noreferrer" aria-label="Figma"><i class="fa-brands fa-figma" aria-hidden="true"></i></a>
         <a href="https://dribbble.com/hetaljsolanki01" target="_blank" rel="noopener noreferrer" aria-label="Dribbble"><i class="fa-brands fa-dribbble" aria-hidden="true"></i></a>
-        <a href="mailto:hetaljsolanki01@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
       </div>
     </div>
 
@@ -76,5 +80,6 @@
   <p class="dock-copy-status" role="status" aria-live="polite"></p>
 </dialog>
 <script src="js/connect-dock.js" defer></script>
+<script src="js/pencil-cursor.js" defer></script>
 </body>
 </html>
