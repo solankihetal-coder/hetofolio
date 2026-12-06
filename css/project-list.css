@@ -67,38 +67,37 @@
     #work .project-row-link:hover .project-row-arrow { transform: translate(2px, -2px); }
   }
 }
-/* Mobile: compact horizontal cards, with the original project artwork. */
+/* Mobile: full-width project banners with readable, stacked card content. */
 @media (max-width: 600px) {
   #work .project-list {
-    gap: 16px;
+    gap: 18px;
     border-top: 0;
   }
   #work .project-list > .project-list-item {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 16px;
     background: var(--surface);
-    box-shadow: 0 3px 12px rgb(17 17 17 / .035);
+    box-shadow: 0 4px 14px rgb(17 17 17 / .045);
   }
   #work .project-row-link {
     position: relative;
-    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
-    grid-template-rows: min-content min-content;
-    grid-template-areas: "thumb number" "thumb content";
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22px;
+    grid-template-rows: auto auto;
+    grid-template-areas: "thumb thumb" "content arrow";
     align-items: start;
-    align-content: center;
-    column-gap: 12px;
-    row-gap: 5px;
-    padding: 16px 12px;
+    gap: 12px 8px;
+    padding: 12px;
     min-height: 0;
-    border-radius: 14px;
+    border-radius: 16px;
   }
   #work .project-list-item .project-image {
     display: block;
     grid-area: thumb;
-    align-self: center;
     width: 100%;
+    min-width: 0;
     aspect-ratio: 16 / 9;
-    border-radius: 9px;
+    border-radius: 10px;
     transform: none;
     box-shadow: none;
   }
@@ -109,40 +108,49 @@
     box-shadow: none;
   }
   #work .project-number {
-    grid-area: number;
-    font-size: .85rem;
-    line-height: 1.4;
-    padding-right: 22px;
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    left: 20px;
+    padding: 5px 7px;
+    background: rgb(255 255 255 / .94);
+    border-radius: 5px;
+    font-size: .8rem;
+    line-height: 1;
   }
-  #work .project-list-item .project-content { grid-area: content; }
+  #work .project-list-item .project-content {
+    grid-area: content;
+    padding: 0 0 4px 2px;
+  }
   #work .project-list-item .project-meta {
-    font-size: .65rem;
+    font-size: .68rem;
     line-height: 1.45;
     letter-spacing: .045em;
   }
   #work .project-list-item .project-content h3 {
-    font-size: clamp(1.25rem, 5.4vw, 1.7rem);
-    line-height: 1.1;
+    font-size: clamp(1.4rem, 5.8vw, 1.85rem);
+    line-height: 1.12;
     margin-top: 5px;
     overflow-wrap: break-word;
   }
   #work .project-list-item .project-content p {
     font-size: 1.05rem;
-    line-height: 1.5;
+    line-height: 1.55;
     margin-top: 6px;
     overflow-wrap: break-word;
   }
   #work .project-row-arrow {
-    position: absolute;
-    inset: 14px 12px auto auto;
-    width: 20px;
-    height: 20px;
+    grid-area: arrow;
+    position: static;
+    width: 22px;
+    height: 22px;
+    margin: 0;
     color: var(--dark);
     background: transparent;
     border-radius: 0;
     pointer-events: none;
   }
-  #work .project-row-arrow svg { width: 16px; height: 16px; }
+  #work .project-row-arrow svg { width: 17px; height: 17px; }
   #work .project-row-link:hover .project-row-arrow,
   #work .project-row-link:focus-visible .project-row-arrow {
     background: transparent;
@@ -151,12 +159,8 @@
   }
 }
 @media (max-width: 360px) {
-  #work .project-row-link {
-    grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
-    column-gap: 10px;
-    padding: 14px 10px;
-  }
-  #work .project-row-arrow { top: 12px; right: 10px; }
+  #work .project-row-link { padding: 10px; gap: 10px 6px; }
+  #work .project-number { top: 17px; left: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #work .project-list > .project-list-item, #work .project-list-item .project-content h3,
