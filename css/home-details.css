@@ -463,3 +463,15 @@ body:has(#strip-preview[open]) { overflow:hidden; }
 @media(max-width: 700px) {
   #visuals.editorial-visuals #visual-strip-track { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Homepage section tags: match the Skills eyebrow without changing card labels. */
+body.home-paper #portfolio-reactions .reaction-kicker.eyebrow {
+  color: var(--accent);
+  font-family: inherit;
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: inherit;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body.home-paper #contact.final-cta .eyebrow { color: var(--accent); }
