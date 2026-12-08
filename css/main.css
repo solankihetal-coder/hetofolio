@@ -998,12 +998,39 @@
     white-space: nowrap;
   }
   
+  /* Two equal groups: each spans at least the viewport, so the reset
+     never exposes empty track space. Four cycles preserve the old speed. */
   .marquee-track {
     width: max-content;
     display: flex;
     align-items: center;
+    animation: marquee 104s linear infinite;
+  }
+
+  .marquee-group {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-around;
+    min-width: 100vw;
+  }
+
+  .marquee-cycle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
     gap: 26px;
-    animation: marquee 26s linear infinite;
+    padding-inline-end: 26px;
+  }
+
+  .marquee-section:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
   }
   
   .marquee-track span {
