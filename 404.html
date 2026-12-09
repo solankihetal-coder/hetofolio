@@ -17,16 +17,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
     /* 404-only styles: no changes to shared components or other pages. */
-    body.portfolio-error {
-      --error-header-height: clamp(56px, 7.1vw, 100px);
-      min-height: 100vh;
-      background-color: #f3f2ee;
-      background-image: repeating-linear-gradient(to bottom, transparent 0,
-        transparent calc(clamp(37px, 4.7vw, 68px) - 1px),
-        rgba(110, 109, 99, .10) calc(clamp(37px, 4.7vw, 68px) - 1px),
-        rgba(110, 109, 99, .10) clamp(37px, 4.7vw, 68px));
-      color: #111;
-    }
+body.portfolio-error {
+    --error-header-height: clamp(56px, 7.1vw, 100px);
+    min-height: 100vh;
+    background-color: #f3f2ee;
+    color: #111;
+}
     .portfolio-error .dock-brand-header {
       height: var(--error-header-height);
       padding: 0;
