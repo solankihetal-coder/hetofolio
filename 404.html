@@ -3,18 +3,137 @@
 <head>
   <meta charset="utf-8">
   <base href="/hetofolio/">
+  <script>
+    // GitHub Pages serves this file for missing nested URLs. Keep its project
+    // base stable, but allow VS Code Live Server to serve the repository root.
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !location.pathname.startsWith('/hetofolio/')) {
+      document.querySelector('base').href = '/';
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Page not found · Hetal Solanki</title>
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
-    body{min-height:100vh;display:flex;flex-direction:column;background:#f6f5f1}
-    .error-page{flex:1;margin-inline:auto;display:grid;align-content:center;justify-items:center;width:min(760px,calc(100% - 32px));padding:60px 0;text-align:center}
-    .error-code{font-size:clamp(6rem,20vw,12rem);line-height:.8;letter-spacing:-.08em;font-weight:800}
-    .error-page h1{margin-top:24px;font-size:clamp(2rem,5vw,4rem);letter-spacing:-.05em}
-    .error-page p{max-width:520px;margin:16px auto 28px;color:#6e6e6e}
-    .error-page .btn{display:inline-flex}
+    /* 404-only styles: no changes to shared components or other pages. */
+    body.portfolio-error {
+      --error-header-height: clamp(56px, 7.1vw, 100px);
+      min-height: 100vh;
+      background-color: #f3f2ee;
+      background-image: repeating-linear-gradient(to bottom, transparent 0,
+        transparent calc(clamp(37px, 4.7vw, 68px) - 1px),
+        rgba(110, 109, 99, .10) calc(clamp(37px, 4.7vw, 68px) - 1px),
+        rgba(110, 109, 99, .10) clamp(37px, 4.7vw, 68px));
+      color: #111;
+    }
+    .portfolio-error .dock-brand-header {
+      height: var(--error-header-height);
+      padding: 0;
+      display: flex;
+      align-items: center;
+    }
+    .portfolio-error .dock-brand-header > .container {
+      width: min(88%, 1320px);
+    }
+    .portfolio-error .dock-brand-header .dock-wordmark {
+      font-size: clamp(1.1rem, 2.3vw, 2rem);
+      font-weight: 800;
+    }
+    .portfolio-error .dock-resume-strip {
+      font-size: clamp(.65rem, 1.15vw, .95rem);
+      min-height: 44px;
+      padding: 0 12px;
+      transform: none;
+      background: transparent;
+      clip-path: none;
+      isolation: isolate;
+      position: relative;
+    }
+    .portfolio-error .dock-resume-strip::before {
+      content: "";
+      position: absolute;
+      inset: 9px 0;
+      z-index: -1;
+      background: #e0ebd9;
+      clip-path: polygon(2% 0, 98% 0, 100% 15%, 98% 85%, 100% 100%, 0 100%, 2% 80%, 0 20%);
+    }
+    .portfolio-error .dock-resume-strip svg { width: 12px; height: 12px; }
+    .portfolio-error .error-page {
+      width: min(92%, 1000px);
+      min-height: calc(100vh - var(--error-header-height));
+      min-height: calc(100svh - var(--error-header-height));
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 3.6vw, 52px) 0;
+      text-align: center;
+    }
+    .portfolio-error .error-code {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 900 clamp(7rem, 18.8vw, 16rem)/.82 "Bricolage Grotesque", "Inter Display", "Arial Black", Arial, sans-serif;
+      font-optical-sizing: auto;
+      letter-spacing: -.045em;
+      color: #111;
+      margin: 0 0 clamp(24px, 3.8vw, 54px);
+      white-space: nowrap;
+    }
+    .portfolio-error .error-zero {
+      position: relative;
+      display: inline-block;
+      font-family: "Instrument Serif", "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.07em;
+      line-height: .77;
+      letter-spacing: -.05em;
+      margin-inline: -.035em .015em;
+    }
+    .portfolio-error .error-zero::after {
+      content: "";
+      position: absolute;
+      height: clamp(2px, .45vw, 6px);
+      width: 104%;
+      left: -2%;
+      top: 54%;
+      background: #4fae62;
+      pointer-events: none;
+    }
+    .portfolio-error .error-page h1 {
+      font: 800 clamp(1.55rem, 3.45vw, 3.2rem)/1.12 "Bricolage Grotesque", "DM Sans", Arial, sans-serif;
+      letter-spacing: -.055em;
+      margin: 0;
+      color: #111;
+    }
+    .portfolio-error .error-home {
+      min-height: 44px;
+      margin-top: clamp(12px, 1.7vw, 24px);
+      padding: 0 clamp(19px, 2.5vw, 36px);
+      font-size: clamp(.75rem, 1.2vw, 1rem);
+      border-radius: 999px;
+    }
+    .portfolio-error .error-hint {
+      margin: clamp(12px, 1.9vw, 27px) 0 0;
+      font: 400 clamp(1rem, 1.9vw, 1.65rem)/1.25 "Caveat", cursive;
+      color: #595953;
+    }
+    /* The reference has no floating controls on the error screen.
+       Home recovery is the primary action; the shared contact dialog still works. */
+    .portfolio-error .connect-dock { display: none; }
+    @media (max-width: 480px) {
+      .portfolio-error .error-page { padding-inline: 12px; }
+      .portfolio-error .error-code { font-size: clamp(6rem, 23vw, 8rem); }
+      .portfolio-error .error-page h1 { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .portfolio-error .error-home,
+      .portfolio-error .error-home::before { transition: none; }
+      .portfolio-error .error-home:hover { transform: none; }
+    }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Caveat:wght@400;600&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&amp;display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo/hetal-logo-all-black.svg">
@@ -23,15 +142,14 @@
 <link rel="stylesheet" href="css/connect-dock.css">
 <link rel="stylesheet" href="css/pencil-cursor.css">
 </head>
-<body class="portfolio-inner-page">
+<body class="portfolio-inner-page portfolio-error">
 <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="dock-brand-header"><div class="container"><a class="dock-brand" href="index.html#home" aria-label="Hetal Solanki home"><img src="assets/images/logo/hetal-logo-all-black.svg" alt="Hetal Solanki logo" width="58" height="42"></a></div></header>
-  <main id="main-content" class="error-page">
-    <p class="eyebrow">( 404 )</p>
-    <div class="error-code">Oops.</div>
-    <h1>This page wandered off.</h1>
-    <p>The page you're looking for doesn't exist here. Let's get you back to the portfolio.</p>
-    <a class="btn btn-dark" href="index.html">Back home <i class="fa-solid fa-arrow-right"></i></a>
+  <header class="dock-brand-header"><div class="container"><a class="dock-brand" href="index.html#home" aria-label="Hetal Solanki home"><span class="dock-wordmark">hetal<span>.</span></span></a><a class="dock-resume-strip" href="assets/resume/hetal-solanki-resume.pdf" download aria-label="Download résumé PDF">Résumé <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg></a></div></header>
+  <main id="main-content" class="error-page" aria-labelledby="error-heading">
+    <div class="error-code" aria-label="404" role="img"><span aria-hidden="true">4</span><span class="error-zero" aria-hidden="true">0</span><span aria-hidden="true">4</span></div>
+    <h1 id="error-heading">This page wandered off.</h1>
+    <a class="btn btn-dark error-home" href="index.html">Back home</a>
+    <p class="error-hint">Draw on me while you're here.</p>
   </main>
 <section class="final-cta" id="contact">
       <div class="container final-cta-inner">
